@@ -1369,9 +1369,57 @@ class axtparts implements iaxtparts
 		}
 		print "</div>";
 	}
-	
 
-	
-}	
+	public function
+	SortDirKeyword($sd)
+	{
+		return ($sd == 1) ? "desc" : "asc";
+	}
+
+	public function
+	SortToggle($sc, $sd)
+	// New sort direction for a column link: flip when re-sorting the
+	// active column, start ascending otherwise.
+	{
+		return ($sc == $this->sc_active) ? ($sd == 0 ? 1 : 0) : 0;
+	}
+
+	/**
+	* @return string. SQL order-by clause.
+	* @param int $sc. Sort category index from the request.
+	* @param int $sd. Sort direction, 0=ascending 1=descending.
+	* @param array $colmap. Sort category index => column name. The
+	* first entry is the default used when $sc is unknown.
+	* @desc Builds the shared "order by <column> <dir>" clause from the
+	* whitelisted column map, replacing the per-form switch blocks.
+	 */
+	public function
+	SortClause($sc, $sd, $colmap)
+	{
+		$dir = $this->SortDirKeyword($sd);
+		if (!isset($colmap[$sc]))
+			$sc = array_keys($colmap)[0];
+		return "\n order by ".$colmap[$sc]." ".$dir." ";
+	}
+
+	/**
+	* @return string. HTML for the shared pagination footer.
+	* @param string $baseurl. Form URL with fixed query params, without pg.
+	* @param int $pg. Current page (0-based).
+	* @param int $np. Total number of pages.
+	* @desc Renders the shared page-number navigation footer.
+	 */
+	public function
+	PaginationLinks($baseurl, $pg, $np)
+	{
+		for ($i = 0; $i < $np; $i++)
+		{
+			if ($pg == $i)
+				print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
+			else
+				print "<a class=\"link-text link-pagination-num\" href=\"".$baseurl."&pg=".$i."\">".($i+1)."</a>";
+		}
+	}
+}
 	
 ?>

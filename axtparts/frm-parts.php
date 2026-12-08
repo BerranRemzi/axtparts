@@ -115,32 +115,16 @@ $q_p = "select parts.*, footprint.*, pgroups.*, "
 if (($fc !== false) && ($fc != ""))
 	$q_p .= "\n where parts.partcatid='".$dbh->real_escape_string($fc)."' ";
 	
-// Sort direction keyword
-$sortdir = ($sd == 1) ? "desc" : "asc";
-
-// Add sorting
-switch ($sc)
-{
-	case "0":
-			$q_p .= "\n order by partnumber ".$sortdir." ";
-			break;
-	case "1":
-			$q_p .= "\n order by catdescr ".$sortdir." ";
-			break;
-	case "2":
-			$q_p .= "\n order by partdescr ".$sortdir." ";
-			break;
-	case "3":
-			$q_p .= "\n order by fprintdescr ".$sortdir." ";
-			break;
-	case "4":
-			$q_p .= "\n order by stockqty ".$sortdir." ";
-			break;
-	default:
-			$q_p .= "\n order by partnumber ".$sortdir." ";
-			$sc = 0;
-			break;
-}
+// Sort direction keyword and order-by clause from the shared helper.
+// partnumber is the default sort category when $sc is unknown.
+$sortcols = array(
+	"0" => "partnumber",
+	"1" => "catdescr",
+	"2" => "partdescr",
+	"3" => "fprintdescr",
+	"4" => "stockqty"
+);
+$q_p .= $myparts->SortClause($sc, $sd, $sortcols);
 
 // Add pagination
 $q_p .= "\n limit ".$rpp." offset ".($rpp * $pg);
