@@ -27,6 +27,7 @@ $formname = "stock";
 $formtitle= "Stock Sheet";
 $rpp = 30;
 $var_fc = "filter_fc";
+$var_fl = "filter_fl";
 
 $myparts = new axtparts();
 
@@ -76,6 +77,10 @@ $fc = false;
 if (isset($_GET['fc']))
 	$fc = trim($_GET["fc"]);
 	
+$fl = false;
+if (isset($_GET['fl']))
+	$fl = trim($_GET["fl"]);
+	
 if (isset($_POST["btn_filter"]))
 {
 	if (isset($_POST["sel-partcat"]))
@@ -83,7 +88,12 @@ if (isset($_POST["btn_filter"]))
 		$fc = trim($_POST["sel-partcat"]);
 		$myparts->SessionVarSave($var_fc, $fc);
 	}
-	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".$fc."&pg=".$pg;
+	if (isset($_POST["sel-locn"]))
+	{
+		$fl = trim($_POST["sel-locn"]);
+		$myparts->SessionVarSave($var_fl, $fl);
+	}
+	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".$fc."&fl=".$fl."&pg=".$pg;
 	print "<script type=\"text/javascript\">top.location.href='".$formfile.$urlq."'</script>\n";
 }
 
@@ -103,6 +113,20 @@ if ($fc === false)
 else 
 	$myparts->SessionVarSave($var_fc, $fc);
 
+if ($fl === false)
+{
+	$l = $myparts->SessionVarRead($var_fl);
+	if ($l === false)
+	{
+		$fl = "";
+		$myparts->SessionVarSave($var_fl, $fl);
+	}
+	else
+		$fl = $l;
+}
+else
+	$myparts->SessionVarSave($var_fl, $fl);
+
 // Retrieve the stock for display
 $dset = array();
 $q_p = "select * from stock "
@@ -115,6 +139,10 @@ $q_p = "select * from stock "
 // filter by category if selected
 if (($fc !== false) && ($fc != ""))
 	$q_p .= "\n and parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+	
+// filter by location if selected
+if (($fl !== false) && ($fl != ""))
+	$q_p .= "\n and stock.locid='".$dbh->real_escape_string($fl)."' ";
 	
 // Sort direction keyword
 $sortdir = ($sd == 1) ? "desc" : "asc";
@@ -178,6 +206,8 @@ $q = "select count(*) as nx from stock "
 	;
 if (($fc !== false) && ($fc != ""))
 	$q .= "\n and parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+if (($fl !== false) && ($fl != ""))
+	$q .= "\n and stock.locid='".$dbh->real_escape_string($fl)."' ";
 
 $s = $dbh->query($q);
 if ($s)
@@ -216,6 +246,29 @@ if ($s_partcat)
 	$s_partcat->free();
 }
 
+// Get a list of locations for the filter
+$q_locn = "select locid, "
+		. "\n locref, locdescr "
+		. "\n from locn "
+		. "\n order by locref "
+		;
+		
+$s_locn = $dbh->query($q_locn);
+$list_locn = array();
+$list_locn[0][0] = "";
+$list_locn[0][1] = "All";
+$i = 1;
+if ($s_locn)
+{
+	while ($r_locn = $s_locn->fetch_assoc())
+	{
+		$list_locn[$i][0] = $r_locn["locid"];
+		$list_locn[$i][1] = $r_locn["locref"];
+		$i++;
+	}
+	$s_locn->free();
+}
+
 $dbh->close();
 
 $tabparams = array();
@@ -225,6 +278,8 @@ $tabparams["tabs"] = $_cfg_tabs;
 $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
 if (($fc !== false) && ($fc != ""))
 	$url .= "&fc=".$fc;
+if (($fl !== false) && ($fl != ""))
+	$url .= "&fl=".$fl;
 	
 ?>
 <!DOCTYPE html>
@@ -276,6 +331,8 @@ if (($fc !== false) && ($fc != ""))
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 if (($fc !== false) && ($fc != ""))
 	$urlq .= "&fc=".$fc;
+if (($fl !== false) && ($fl != ""))
+	$urlq .= "&fl=".$fl;
 	
 for ($i = 0; $i < $np; $i++)
 {
@@ -297,22 +354,26 @@ for ($i = 0; $i < $np; $i++)
 	    <select name="sel-partcat" class="select sel-filterline" form="form-filter">
           <?php $myparts->RenderOptionList($list_partcat, $fc, false); ?>
         </select></div>
+      <div class="container container-filtercell">
+	    <select name="sel-locn" class="select sel-filterline" form="form-filter">
+          <?php $myparts->RenderOptionList($list_locn, $fl, false); ?>
+        </select></div>
     </form>
     <div class="container container-gridhead-stock">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc."&fl=".$fl ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc."&fl=".$fl ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Loc Ref<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc."&fl=".$fl ?>">Loc Ref<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Qty<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc."&fl=".$fl ?>">Qty<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Location<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc."&fl=".$fl ?>">Location<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
     </div>
 <?php

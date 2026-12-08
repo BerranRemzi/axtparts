@@ -450,7 +450,7 @@ form.form-container.form-filterline-stock {
   border-radius: 0;
   background-color: transparent;
 
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 110px 1fr 1fr;
   grid-template-rows: auto;
   grid-row-gap: normal;
   grid-column-gap: 2px;
@@ -2186,7 +2186,7 @@ button.btn-pop-button:hover {
   }
 
   form.form-container.form-filterline-stock {
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 110px 1fr 1fr;
   }
 
   form.form-container.form-address {
