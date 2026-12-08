@@ -73,8 +73,15 @@ body {
   color: var(--axt-color-text);
 }
 
+/* Central page column: everything below the topbar aligns to a
+ * centered max-width column, Filament-style. The topbar escapes the
+ * column so it spans the full viewport width. */
 .container.container-body {
-  background-color: var(--axt-color-bg);
+  background-color: transparent;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
 }
 
 /* Header — Filament-style dark full-width topbar */
@@ -87,6 +94,27 @@ body {
   background-color: var(--axt-color-header);
   box-shadow: none;
   align-items: center;
+  box-sizing: border-box;
+  /* escape the centered column: stretch to viewport edges */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+
+/* Tabs — centered under the topbar, same 1200px column */
+.container.container-tabs {
+  margin: 0 auto;
+  padding: 0;
+  min-width: 0;
+  max-width: 1200px;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  grid-auto-flow: column !important;
+  grid-template-columns: repeat(5, auto) !important;
+  grid-row-gap: 0;
+  justify-content: start;
+  justify-self: center;
 }
 
 span.text-element.text-head-siteheading {
@@ -120,10 +148,11 @@ a.link-button.btn-logout:hover {
   color: var(--axt-color-primary-contrast);
 }
 
-/* Tabs — horizontal navbar inside the dark topbar */
+/* Tabs — horizontal navbar inside the dark topbar, aligned to the
+ * centered 1200px page column like Filament's topbar content */
 .container.container-tabs {
   margin: 0;
-  padding: 0 16px;
+  padding: 0;
   min-width: 0;
   max-width: none;
   border-radius: 0;
@@ -133,6 +162,13 @@ a.link-button.btn-logout:hover {
   grid-template-columns: repeat(5, auto) !important;
   grid-row-gap: 0;
   justify-content: start;
+  justify-self: center;
+  box-sizing: border-box;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  /* align first tab with the centered column's content edge */
+  padding-left: calc(50vw - 600px + 16px);
 }
 
 a.link-button.btn-tab {
@@ -214,7 +250,8 @@ a.link-button.btn-context-active:hover {
   color: var(--axt-color-primary-hover);
 }
 
-/* Sortable column headers — Filament table style: uppercase, small, muted */
+/* Sortable column headers — Filament table style: uppercase, small,
+ * muted, left aligned like the data beneath them */
 a.link-text.link-gridhead-column {
   color: var(--axt-color-text-muted);
   font-weight: 600;
@@ -222,10 +259,22 @@ a.link-text.link-gridhead-column {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
+  text-align: left;
+  display: block;
+  width: 100%;
 }
 
 a.link-text.link-gridhead-column:hover {
   color: var(--axt-color-primary-hover);
+}
+
+/* Grid header/data cells: left-aligned text */
+.container[class*="container-gridhead-el-"] {
+  text-align: left;
+}
+
+.container[class*="container-grid-dataitem-"] {
+  text-align: left;
 }
 
 /* Data rows and links */
