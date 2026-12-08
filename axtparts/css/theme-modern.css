@@ -1,0 +1,283 @@
+/************************************************
+ Modern Theme for AXTParts
+************************************************
+ * Loaded after wireframe-theme.min.css and before
+ * main.css. Overrides only colors, fonts, radii
+ * and shadows via CSS custom properties and
+ * targeted rules; layout from the other
+ * stylesheets is untouched.
+ *
+ * Switching themes: swap theme-modern.css for
+ * wireframe-theme.css in the page <head>, or keep
+ * both and reorder — the last one wins.
+************************************************/
+
+:root {
+  /* Design tokens */
+  --axt-color-bg: #f5f6f8;
+  --axt-color-surface: #ffffff;
+  --axt-color-text: #1f2430;
+  --axt-color-text-muted: #5b6472;
+  --axt-color-primary: #2563eb;
+  --axt-color-primary-hover: #1d4ed8;
+  --axt-color-primary-contrast: #ffffff;
+  --axt-color-accent: #0ea5e9;
+  --axt-color-success: #16a34a;
+  --axt-color-danger: #dc2626;
+  --axt-color-border: #d7dbe2;
+  --axt-color-row-even: #ffffff;
+  --axt-color-row-odd: #f2f4f7;
+  --axt-color-focus: rgba(37, 99, 235, 0.35);
+  --axt-radius: 8px;
+  --axt-radius-sm: 6px;
+  --axt-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
+  --axt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --axt-font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+}
+
+/* Dark mode follows the OS preference */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --axt-color-bg: #15181e;
+    --axt-color-surface: #1e222a;
+    --axt-color-text: #e7eaf0;
+    --axt-color-text-muted: #9aa3b2;
+    --axt-color-primary: #3b82f6;
+    --axt-color-primary-hover: #60a5fa;
+    --axt-color-primary-contrast: #0b1220;
+    --axt-color-accent: #38bdf8;
+    --axt-color-border: #333a46;
+    --axt-color-row-even: #1e222a;
+    --axt-color-row-odd: #242932;
+    --axt-color-focus: rgba(59, 130, 246, 0.45);
+    --axt-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Base text and page */
+body,
+input,
+select,
+textarea,
+button {
+  font-family: var(--axt-font);
+}
+
+body {
+  background-color: var(--axt-color-bg);
+  color: var(--axt-color-text);
+}
+
+.container.container-body {
+  background-color: var(--axt-color-bg);
+}
+
+/* Header */
+span.text-element.text-head-siteheading {
+  color: var(--axt-color-text);
+  font-size: 17px;
+}
+
+span.text-element.text-head-pagetitle {
+  color: var(--axt-color-primary);
+  font-size: 16px;
+}
+
+span.text-element.text-head-user {
+  color: var(--axt-color-text-muted);
+  font-size: 13px;
+}
+
+a.link-button.btn-logout {
+  border: 1px solid var(--axt-color-border);
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+}
+
+a.link-button.btn-logout:hover {
+  border-color: var(--axt-color-primary);
+  background-color: var(--axt-color-primary);
+  color: var(--axt-color-primary-contrast);
+}
+
+/* Tabs */
+a.link-button.btn-tab {
+  border: 1px solid transparent;
+  border-radius: var(--axt-radius);
+  background-color: transparent;
+  color: var(--axt-color-text-muted);
+  font-size: 14px;
+}
+
+a.link-button.btn-tab-active {
+  border: 1px solid transparent;
+  border-radius: var(--axt-radius);
+  background-color: var(--axt-color-primary);
+  color: var(--axt-color-primary-contrast);
+  font-size: 14px;
+}
+
+a.link-button.btn-tab:hover,
+a.link-button.btn-tab-active:hover {
+  background-color: var(--axt-color-primary-hover);
+  color: var(--axt-color-primary-contrast);
+}
+
+/* Context buttons */
+a.link-button.btn-context {
+  border: 1px solid var(--axt-color-border);
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+  font-size: 12px;
+  box-shadow: var(--axt-shadow);
+}
+
+a.link-button.btn-context-active {
+  border: 1px solid var(--axt-color-primary);
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-primary);
+  color: var(--axt-color-primary-contrast);
+  font-size: 12px;
+  box-shadow: var(--axt-shadow);
+}
+
+a.link-button.btn-context:hover {
+  border-color: var(--axt-color-primary);
+  color: var(--axt-color-primary);
+  background-color: var(--axt-color-surface);
+}
+
+a.link-button.btn-context-active:hover {
+  background-color: var(--axt-color-primary-hover);
+  color: var(--axt-color-primary-contrast);
+}
+
+/* Sortable column headers */
+a.link-text.link-gridhead-column {
+  color: var(--axt-color-text-muted);
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+a.link-text.link-gridhead-column:hover {
+  color: var(--axt-color-primary);
+}
+
+/* Data rows and links */
+span.text-element.text-grid-dataitem {
+  color: var(--axt-color-text);
+  font-size: 13px;
+}
+
+a.link-text.link-grid-dataitem {
+  color: var(--axt-color-primary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+a.link-text.link-grid-dataitem:hover {
+  color: var(--axt-color-primary-hover);
+  text-decoration: underline;
+}
+
+a.link-text.link-grid-addline {
+  color: var(--axt-color-success);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+a.link-text.link-grid-addline:hover {
+  text-decoration: underline;
+}
+
+/* Alphabet letter buttons (search pages) */
+a.link-text.link-abletter {
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+  border: 1px solid var(--axt-color-border);
+}
+
+a.link-text.link-abletter-active {
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-primary);
+  color: var(--axt-color-primary-contrast);
+  border: 1px solid var(--axt-color-primary);
+}
+
+a.link-text.link-abletter:hover,
+a.link-text.link-abletter-active:hover {
+  background-color: var(--axt-color-primary-hover);
+  color: var(--axt-color-primary-contrast);
+}
+
+/* Pagination */
+span.text-element.text-pagination-label,
+span.text-element.text-pagination-num {
+  color: var(--axt-color-text-muted);
+  font-size: 12px;
+}
+
+a.link-text.link-pagination-num {
+  color: var(--axt-color-primary);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+a.link-text.link-pagination-num:hover {
+  text-decoration: underline;
+}
+
+/* Buttons and inputs */
+button.btn-filterline,
+button.btn-formbutton,
+.btn-save,
+.btn-new,
+.btn-delete {
+  border: 1px solid var(--axt-color-primary);
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-primary);
+  color: var(--axt-color-primary-contrast);
+}
+
+button.btn-delete {
+  border-color: var(--axt-color-danger);
+  background-color: var(--axt-color-danger);
+}
+
+button.btn-filterline:hover,
+button.btn-formbutton:hover,
+.btn-save:hover,
+.btn-new:hover {
+  background-color: var(--axt-color-primary-hover);
+}
+
+input.input-formelement,
+select.sel-filterline,
+select.select,
+textarea {
+  border: 1px solid var(--axt-color-border);
+  border-radius: var(--axt-radius-sm);
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+  font-size: 13px;
+}
+
+label.label.label-formitem {
+  color: var(--axt-color-text-muted);
+  font-size: 12px;
+}
+
+/* Consistent focus ring for keyboard users */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--axt-color-primary);
+  outline-offset: 1px;
+  border-radius: var(--axt-radius-sm);
+}
