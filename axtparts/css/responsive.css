@@ -1,0 +1,88 @@
+/************************************************
+ Responsive adjustments for AXTParts
+************************************************
+ * Loaded after main.css. Adds mobile behavior on
+ * top of the existing layout: forms collapse to a
+ * single column, data grids scroll horizontally
+ * with sticky headers, and header/context rows
+ * wrap. Desktop layout is unchanged at >=900px.
+************************************************/
+
+/* ---- Tokens shared with theme-modern.css ---- */
+:root {
+  --axt-breakpoint: 900px;
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 900px) {
+  /* Let the page breathe on narrow viewports */
+  .container.container-body {
+    margin: 4px;
+  }
+
+  /* Header stacks its two halves */
+  .container.container-header {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .container.container-head-left,
+  .container.container-head-right {
+    width: auto;
+    justify-content: flex-start;
+  }
+
+  /* Tab row and context button row wrap instead of clipping */
+  .container.container-tabs,
+  .container.container-contextbuttons-parts,
+  .container.container-contextbuttons-components {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .container.container-tabs > a,
+  .container.container-contextbuttons-parts > a,
+  .container.container-contextbuttons-components > a {
+    margin: 0;
+  }
+
+  /* Filter lines become a simple stacked form */
+  form.form-container.form-filterline-parts,
+  form.form-container.form-filterline-components,
+  form.form-container.form-filterline-datasheets,
+  form.form-container.form-filterline-stock {
+    grid-template-columns: 1fr;
+    max-width: none;
+  }
+
+  /* Pop dialogs sized to the viewport instead of fixed width */
+  form.form-container[class*="form-pop-"] {
+    max-width: 94vw;
+  }
+
+  /* Data grids scroll horizontally rather than overflow the page,
+     keeping the sort-header row aligned with the data cells */
+  .container.container-gridhead-parts,
+  .container.container-gridhead-partcats,
+  .container.container-gridhead-compstate,
+  .container.container-gridhead-fprint,
+  .container.container-gridhead-datasheets,
+  .container.container-gridhead-stock {
+    min-width: 640px;
+  }
+}
+
+/* Sticky sort headers for the scrollable grids apply on all sizes
+   where a grid actually overflows */
+.container.container-gridhead-parts,
+.container.container-gridhead-partcats,
+.container.container-gridhead-compstate,
+.container.container-gridhead-fprint,
+.container.container-gridhead-datasheets,
+.container.container-gridhead-stock {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: inherit;
+}
