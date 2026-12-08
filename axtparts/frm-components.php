@@ -227,6 +227,7 @@ if (($fc !== false) && ($fc != ""))
   <script>document.createElement( "picture" );</script>
   <script class="picturefill" async="async" src="js/picturefill.min.js"></script>
   <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/theme-modern.css">
 </head>
 
 <body>
