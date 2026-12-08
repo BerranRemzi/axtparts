@@ -94,14 +94,22 @@ mysql> exit;
 
 
 **3. Web application.**
-Edit the config file in /opt/axtparts/axtparts/config/config-axtparts.php to set the correct database connection parameters. 
-Other configuration parameters can also be set here (company information and partprefix).
+Database credentials are no longer stored in the tracked configuration file. Instead, copy the example local configuration file and edit it to set your database connection parameters.
+```
+# cd /opt/axtparts/axtparts/config
+# cp config-local.php.example config-local.php
+# edit config-local.php
+```
+The local config file contains only the database credentials and is excluded from version control via `.gitignore`, so it will never be committed or overwritten by an upgrade.
 ```
 define ("PARTSUSER", "axtpartsuser");
 define ("PARTSPASSWD", "DB_PASSWORD");
 define ("PARTSHOST", "127.0.0.1");
 define ("PARTSDBASE", "axtparts");
 ```
+If `config-local.php` is missing, the application stops with a configuration error explaining how to create it.
+
+All other configuration parameters (company information, part prefix, document directories) remain in `config-axtparts.php`.
 
 Link the web application into the web docroot for your apache server. 
 In this example we are using /var/www/https as the docroot for the http-ssl server.
@@ -142,14 +150,22 @@ It is assumed here that the existing application is in /var/www/https/axtparts/
 # cp -a /var/www/https/axtparts/datasheets /opt/axtparts/axtparts/datasheets
 ```
 
-Edit the config file in /opt/axtparts/axtparts/config/config-axtparts.php to set the correct database connection parameters. 
-These and other configuration parameters can be copied from your existing installation config file.
+Edit the local config file in /opt/axtparts/axtparts/config/ to set the correct database connection parameters. 
+Copy the example file and enter the credentials from your existing installation config file.
+
+*Upgrading from version 4.0.3 or earlier:* the credentials previously lived in `config-axtparts.php`. Move them to the new local file (and if your old `config-axtparts.php` contains custom company information or part prefix, keep those values in the tracked file — only the four `PARTS*` defines move).
+```
+# cd /opt/axtparts/axtparts/config
+# cp config-local.php.example config-local.php
+# edit config-local.php
+```
 ```
 define ("PARTSUSER", "axtpartsuser");
 define ("PARTSPASSWD", "DB_PASSWORD");
 define ("PARTSHOST", "127.0.0.1");
 define ("PARTSDBASE", "axtparts");
 ```
+All other configuration parameters (company information, part prefix, document directories) can be copied from your existing installation config file into `config-axtparts.php`, which remains the tracked, upgrade-safe configuration file.
 
 Link the web application into the web docroot for your apache server. In this example we are using /var/www/https as the docroot for the http-ssl server.
 Since the existing application is located in axtparts/ we will move this to axtparts3/ and link the new installation to axtparts/
