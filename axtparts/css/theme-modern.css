@@ -13,44 +13,49 @@
 ************************************************/
 
 :root {
-  /* Design tokens */
-  --axt-color-bg: #f5f6f8;
+  /* Design tokens — Filament-inspired neutral palette.
+     Filament v3 (Amber): #f59e0b; v4 demo uses #fbbf24. */
+  --axt-color-bg: #f8fafc;
   --axt-color-surface: #ffffff;
-  --axt-color-text: #1f2430;
-  --axt-color-text-muted: #5b6472;
-  --axt-color-primary: #2563eb;
-  --axt-color-primary-hover: #1d4ed8;
+  --axt-color-header: #1e293b;
+  --axt-color-text: #0f172a;
+  --axt-color-text-muted: #64748b;
+  --axt-color-primary: #f59e0b;
+  --axt-color-primary-hover: #d97706;
   --axt-color-primary-contrast: #ffffff;
   --axt-color-accent: #0ea5e9;
   --axt-color-success: #16a34a;
   --axt-color-danger: #dc2626;
-  --axt-color-border: #d7dbe2;
+  --axt-color-border: #e2e8f0;
   --axt-color-row-even: #ffffff;
-  --axt-color-row-odd: #f2f4f7;
-  --axt-color-focus: rgba(37, 99, 235, 0.35);
+  --axt-color-row-odd: #f8fafc;
+  --axt-color-focus: rgba(245, 158, 11, 0.35);
   --axt-radius: 8px;
   --axt-radius-sm: 6px;
-  --axt-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
-  --axt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --axt-font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --axt-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --axt-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --axt-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --axt-font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
 }
 
 /* Dark mode follows the OS preference */
 @media (prefers-color-scheme: dark) {
   :root {
-    --axt-color-bg: #15181e;
-    --axt-color-surface: #1e222a;
-    --axt-color-text: #e7eaf0;
-    --axt-color-text-muted: #9aa3b2;
-    --axt-color-primary: #3b82f6;
-    --axt-color-primary-hover: #60a5fa;
-    --axt-color-primary-contrast: #0b1220;
+    --axt-color-bg: #0b0f19;
+    --axt-color-surface: #111827;
+    --axt-color-header: #111827;
+    --axt-color-text: #e5e7eb;
+    --axt-color-text-muted: #94a3b8;
+    --axt-color-primary: #fbbf24;
+    --axt-color-primary-hover: #fcd34d;
+    --axt-color-primary-contrast: #1f2937;
     --axt-color-accent: #38bdf8;
-    --axt-color-border: #333a46;
-    --axt-color-row-even: #1e222a;
-    --axt-color-row-odd: #242932;
-    --axt-color-focus: rgba(59, 130, 246, 0.45);
-    --axt-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+    --axt-color-border: #1f2937;
+    --axt-color-row-even: #111827;
+    --axt-color-row-odd: #161e2e;
+    --axt-color-focus: rgba(251, 191, 36, 0.4);
+    --axt-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --axt-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -72,27 +77,41 @@ body {
   background-color: var(--axt-color-bg);
 }
 
-/* Header */
-span.text-element.text-head-siteheading {
-  color: var(--axt-color-text);
-  font-size: 17px;
+/* Header — Filament-style dark full-width topbar */
+.container.container-header {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  max-width: none;
+  min-height: 56px;
+  border-radius: 0;
+  background-color: var(--axt-color-header);
+  box-shadow: none;
+  align-items: center;
 }
 
-span.text-element.text-head-pagetitle {
-  color: var(--axt-color-primary);
+span.text-element.text-head-siteheading {
+  color: #f8fafc;
+  font-weight: 600;
   font-size: 16px;
 }
 
+span.text-element.text-head-pagetitle {
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 400;
+  padding-top: 14px;
+}
+
 span.text-element.text-head-user {
-  color: var(--axt-color-text-muted);
+  color: #cbd5e1;
   font-size: 13px;
 }
 
 a.link-button.btn-logout {
-  border: 1px solid var(--axt-color-border);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--axt-radius-sm);
-  background-color: var(--axt-color-surface);
-  color: var(--axt-color-text);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
 }
 
 a.link-button.btn-logout:hover {
@@ -101,69 +120,112 @@ a.link-button.btn-logout:hover {
   color: var(--axt-color-primary-contrast);
 }
 
-/* Tabs */
+/* Tabs — horizontal navbar inside the dark topbar */
+.container.container-tabs {
+  margin: 0;
+  padding: 0 16px;
+  min-width: 0;
+  max-width: none;
+  border-radius: 0;
+  background-color: var(--axt-color-header);
+  box-shadow: none;
+  grid-auto-flow: column !important;
+  grid-template-columns: repeat(5, auto) !important;
+  grid-row-gap: 0;
+  justify-content: start;
+}
+
 a.link-button.btn-tab {
-  border: 1px solid transparent;
-  border-radius: var(--axt-radius);
+  margin: 0;
+  padding: 12px 16px 10px;
+  width: auto;
+  height: auto;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background-color: transparent;
-  color: var(--axt-color-text-muted);
+  color: #cbd5e1;
+  font-weight: 500;
   font-size: 14px;
 }
 
 a.link-button.btn-tab-active {
-  border: 1px solid transparent;
-  border-radius: var(--axt-radius);
-  background-color: var(--axt-color-primary);
-  color: var(--axt-color-primary-contrast);
+  margin: 0;
+  padding: 12px 16px 10px;
+  width: auto;
+  height: auto;
+  border: none;
+  border-bottom: 2px solid var(--axt-color-primary);
+  border-radius: 0;
+  background-color: transparent;
+  color: #ffffff;
+  font-weight: 600;
   font-size: 14px;
 }
 
 a.link-button.btn-tab:hover,
 a.link-button.btn-tab-active:hover {
-  background-color: var(--axt-color-primary-hover);
-  color: var(--axt-color-primary-contrast);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
 }
 
-/* Context buttons */
+/* Context buttons — Filament pills row */
+.container.container-contextbuttons,
+.container.container-contextbuttons-parts,
+.container.container-contextbuttons-components,
+.container.container-contextbuttons-admin,
+.container.container-contextbuttons-assy {
+  margin: 12px 0;
+  padding: 8px 12px;
+  max-width: 1200px;
+  border-radius: var(--axt-radius);
+  background-color: var(--axt-color-surface);
+  box-shadow: var(--axt-shadow);
+}
+
 a.link-button.btn-context {
   border: 1px solid var(--axt-color-border);
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-surface);
   color: var(--axt-color-text);
-  font-size: 12px;
+  font-weight: 500;
+  font-size: 13px;
   box-shadow: var(--axt-shadow);
 }
 
 a.link-button.btn-context-active {
   border: 1px solid var(--axt-color-primary);
   border-radius: var(--axt-radius-sm);
-  background-color: var(--axt-color-primary);
-  color: var(--axt-color-primary-contrast);
-  font-size: 12px;
-  box-shadow: var(--axt-shadow);
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--axt-color-primary-hover);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: none;
 }
 
 a.link-button.btn-context:hover {
   border-color: var(--axt-color-primary);
-  color: var(--axt-color-primary);
+  color: var(--axt-color-primary-hover);
   background-color: var(--axt-color-surface);
 }
 
 a.link-button.btn-context-active:hover {
-  background-color: var(--axt-color-primary-hover);
-  color: var(--axt-color-primary-contrast);
+  background-color: rgba(245, 158, 11, 0.15);
+  color: var(--axt-color-primary-hover);
 }
 
-/* Sortable column headers */
+/* Sortable column headers — Filament table style: uppercase, small, muted */
 a.link-text.link-gridhead-column {
   color: var(--axt-color-text-muted);
   font-weight: 600;
   font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
 }
 
 a.link-text.link-gridhead-column:hover {
-  color: var(--axt-color-primary);
+  color: var(--axt-color-primary-hover);
 }
 
 /* Data rows and links */
@@ -173,8 +235,9 @@ span.text-element.text-grid-dataitem {
 }
 
 a.link-text.link-grid-dataitem {
-  color: var(--axt-color-primary);
-  font-size: 13px;
+  color: var(--axt-color-text);
+  font-weight: 500;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -184,8 +247,9 @@ a.link-text.link-grid-dataitem:hover {
 }
 
 a.link-text.link-grid-addline {
-  color: var(--axt-color-success);
+  color: var(--axt-color-primary);
   font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -214,61 +278,94 @@ a.link-text.link-abletter-active:hover {
   color: var(--axt-color-primary-contrast);
 }
 
-/* Pagination */
+/* Pagination — Filament page chips */
 span.text-element.text-pagination-label,
 span.text-element.text-pagination-num {
   color: var(--axt-color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
+}
+
+span.text-element.text-pagination-num {
+  display: inline-block;
+  min-width: 26px;
+  padding: 3px 8px;
+  border-radius: var(--axt-radius-sm);
+  background-color: rgba(245, 158, 11, 0.15);
+  color: var(--axt-color-primary-hover);
+  font-weight: 600;
 }
 
 a.link-text.link-pagination-num {
-  color: var(--axt-color-primary);
-  font-size: 12px;
+  display: inline-block;
+  min-width: 26px;
+  padding: 3px 8px;
+  border-radius: var(--axt-radius-sm);
+  color: var(--axt-color-text-muted);
+  font-size: 13px;
   text-decoration: none;
 }
 
 a.link-text.link-pagination-num:hover {
-  text-decoration: underline;
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-primary-hover);
+  text-decoration: none;
 }
 
-/* Buttons and inputs */
+/* Buttons and inputs — Filament amber buttons, gray-bordered fields */
 button.btn-filterline,
-button.btn-formbutton,
+button.btn-login,
+button.btn-pop-update,
 .btn-save,
-.btn-new,
-.btn-delete {
+.btn-new {
   border: 1px solid var(--axt-color-primary);
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-primary);
   color: var(--axt-color-primary-contrast);
+  font-weight: 600;
 }
 
-button.btn-delete {
-  border-color: var(--axt-color-danger);
-  background-color: var(--axt-color-danger);
+button.btn-pop-delete,
+.btn-delete {
+  border: 1px solid var(--axt-color-danger);
+  border-radius: var(--axt-radius-sm);
+  background-color: transparent;
+  color: var(--axt-color-danger);
+  font-weight: 600;
 }
 
 button.btn-filterline:hover,
-button.btn-formbutton:hover,
+button.btn-login:hover,
+button.btn-pop-update:hover,
 .btn-save:hover,
 .btn-new:hover {
   background-color: var(--axt-color-primary-hover);
 }
 
+button.btn-pop-delete:hover,
+.btn-delete:hover {
+  background-color: var(--axt-color-danger);
+  color: #ffffff;
+}
+
 input.input-formelement,
-select.sel-filterline,
-select.select,
+input[type=password].passwd-login,
+input[type=password].passwd-formelement,
+input[type=text].input-form-dateelement,
+select.select.sel-filterline,
+select.select.sel-formitem,
 textarea {
   border: 1px solid var(--axt-color-border);
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-surface);
   color: var(--axt-color-text);
-  font-size: 13px;
+  font-size: 14px;
+  box-shadow: var(--axt-shadow);
 }
 
 label.label.label-formitem {
   color: var(--axt-color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 /* Consistent focus ring for keyboard users */
@@ -280,4 +377,73 @@ textarea:focus-visible {
   outline: 2px solid var(--axt-color-primary);
   outline-offset: 1px;
   border-radius: var(--axt-radius-sm);
+}
+
+/* ---- Legacy accent band overrides ----
+ * main.css paints the filter band, add-line and data rows with
+ * 2000s-era accent colors; retint them with the design tokens. */
+.container.container-filtercell {
+  background-color: transparent;
+}
+
+.container.container-grid-addline-el-B0,
+.container.container-grid-addline-el-B1,
+.container.container-grid-addline-el-B2,
+.container.container-grid-addline-el-B3 {
+  background-color: transparent;
+}
+
+/* Filament table rows: white surface, separated rows, amber hover.
+ * The grid renders one container per row of cells; even/odd cells
+ * inside stay flat so the row reads as a single table row. */
+.container.container-grid-dataitem-B0-evn,
+.container.container-grid-dataitem-B1-evn,
+.container.container-grid-dataitem-B2-evn,
+.container.container-grid-dataitem-B3-evn,
+.container.container-grid-dataitem-B0-odd,
+.container.container-grid-dataitem-B1-odd,
+.container.container-grid-dataitem-B2-odd,
+.container.container-grid-dataitem-B3-odd {
+  background-color: var(--axt-color-surface);
+}
+
+.container[class*="container-grid-data-"] {
+  background-color: var(--axt-color-surface);
+  border-bottom: 1px solid var(--axt-color-border);
+}
+
+.container[class*="container-grid-data-"]:hover {
+  background-color: #fffbeb;
+}
+
+@media (prefers-color-scheme: dark) {
+  .container[class*="container-grid-data-"]:hover {
+    background-color: #1f2937;
+  }
+}
+
+/* Sort-header row reads as the table head of a Filament card */
+.container[class*="container-gridhead-"] {
+  background-color: var(--axt-color-surface);
+  border-bottom: 2px solid var(--axt-color-border);
+}
+
+/* Filter band sits inside the card, no legacy purple */
+form.form-container[class*="form-filterline-"] {
+  background-color: transparent;
+}
+
+.container.container-footer {
+  margin-top: 16px;
+  background-color: transparent;
+}
+
+span.text-element.text-footer-copyright {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--axt-color-surface);
+  box-shadow: var(--axt-shadow);
+  color: var(--axt-color-text-muted);
+  font-size: 12px;
 }
