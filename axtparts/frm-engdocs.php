@@ -137,6 +137,8 @@ $url = $formfile."?sc=".$sc."&pg=".$pg;
   <title>AXTParts</title>
   <link rel="stylesheet" href="css/vanillacss.min.css">
   <link rel="stylesheet" href="css/wireframe-theme.min.css">
+  <link rel="stylesheet" href="css/theme-modern.css">
+  <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" href="./images/icon-axtparts.png" type="image/png">
   <script>document.createElement( "picture" );</script>
   <script class="picturefill" async="async" src="js/picturefill.min.js"></script>
