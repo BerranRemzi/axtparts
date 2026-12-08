@@ -99,6 +99,31 @@ body {
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
+  /* topbar is a flex row: title block on the left, user + logout
+   * pinned to the right, on every viewport width */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.container.container-head-left,
+.container.container-head-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.container.container-head-right {
+  margin-left: auto;
+}
+
+a.link-button.btn-logout,
+button.btn-logout {
+  /* main.css centers the logout button with auto margins; undo so
+   * it stays pinned right when the header column narrows */
+  margin-left: 8px;
+  margin-right: 0;
+  flex: 0 0 auto;
 }
 
 /* Tabs — centered under the topbar, same 1200px column */
