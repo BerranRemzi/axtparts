@@ -281,3 +281,69 @@ textarea:focus-visible {
   outline-offset: 1px;
   border-radius: var(--axt-radius-sm);
 }
+
+/* ---- Legacy accent band overrides ----
+ * main.css paints headers, tab strip, context strip, filter band,
+ * add-line and data rows with 2000s-era accent colors; retint them
+ * with the design tokens. */
+.container.container-header {
+  background-color: var(--axt-color-surface);
+  box-shadow: var(--axt-shadow);
+}
+
+.container.container-tabs {
+  background-color: var(--axt-color-surface);
+  box-shadow: var(--axt-shadow);
+}
+
+.container.container-contextbuttons,
+.container.container-contextbuttons-parts,
+.container.container-contextbuttons-components,
+.container.container-contextbuttons-admin,
+.container.container-contextbuttons-assy {
+  background-color: var(--axt-color-surface);
+  box-shadow: var(--axt-shadow);
+}
+
+.container.container-filtercell {
+  background-color: var(--axt-color-surface);
+}
+
+.container.container-grid-addline-el-B0,
+.container.container-grid-addline-el-B1,
+.container.container-grid-addline-el-B2,
+.container.container-grid-addline-el-B3 {
+  background-color: var(--axt-color-surface);
+}
+
+.container.container-grid-dataitem-B0-evn,
+.container.container-grid-dataitem-B1-evn,
+.container.container-grid-dataitem-B2-evn,
+.container.container-grid-dataitem-B3-evn {
+  background-color: var(--axt-color-row-even);
+}
+
+.container.container-grid-dataitem-B0-odd,
+.container.container-grid-dataitem-B1-odd,
+.container.container-grid-dataitem-B2-odd,
+.container.container-grid-dataitem-B3-odd {
+  background-color: var(--axt-color-row-odd);
+}
+
+input[type=text].input-formelement,
+input[type=password].passwd-login,
+input[type=password].passwd-formelement,
+input[type=text].input-form-dateelement,
+select.select.sel-filterline,
+select.select.sel-formitem {
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+}
+
+.container.container-footer {
+  background-color: transparent;
+}
+
+span.text-element.text-footer-copyright {
+  color: var(--axt-color-text-muted);
+}
