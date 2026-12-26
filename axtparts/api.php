@@ -157,6 +157,124 @@ switch ($action)
         $rv = $api->UpdatePart($partid, $fields);
         break;
 
+    case "list_stock":
+        $filters = array();
+        if (isset($_GET["partid"]))  $filters["partid"]  = $_GET["partid"];
+        if (isset($_GET["locid"]))   $filters["locid"]   = $_GET["locid"];
+        if (isset($_GET["search"]))  $filters["search"]  = $_GET["search"];
+        if (isset($_GET["qty_min"])) $filters["qty_min"] = $_GET["qty_min"];
+        if (isset($_GET["qty_max"])) $filters["qty_max"] = $_GET["qty_max"];
+        if (isset($_GET["limit"]))   $filters["limit"]   = $_GET["limit"];
+        if (isset($_GET["offset"]))  $filters["offset"]  = $_GET["offset"];
+        $rv = $api->ListStock($filters);
+        break;
+
+    case "update_stock":
+        if ($body === null)
+        {
+            $rv = $api->Fail("POST body (JSON) is required for this action.");
+            break;
+        }
+        $stockid = isset($body["stockid"]) ? $body["stockid"] : false;
+        $mode    = isset($body["mode"])    ? $body["mode"]    : "set";
+        $qty     = isset($body["qty"])     ? $body["qty"]     : false;
+        $note    = isset($body["note"])    ? $body["note"]    : null;
+        $rv = $api->UpdateStock($stockid, $mode, $qty, $note);
+        break;
+
+    case "delete_stock":
+        if ($body === null)
+        {
+            $rv = $api->Fail("POST body (JSON) is required for this action.");
+            break;
+        }
+        $stockid = isset($body["stockid"]) ? $body["stockid"] : false;
+        $confirm = isset($body["confirm"]) ? $body["confirm"] : false;
+        $rv = $api->DeleteStock($stockid, $confirm);
+        break;
+
+    case "transfer_stock":
+        if ($body === null)
+        {
+            $rv = $api->Fail("POST body (JSON) is required for this action.");
+            break;
+        }
+        $stockid = isset($body["stockid"])  ? $body["stockid"]  : false;
+        $to_locid = isset($body["to_locid"]) ? $body["to_locid"] : false;
+        $qty     = isset($body["qty"])      ? $body["qty"]      : false;
+        $note    = isset($body["note"])     ? $body["note"]     : "";
+        $rv = $api->TransferStock($stockid, $to_locid, $qty, $note);
+        break;
+
+    case "list_locations":
+        $filters = array();
+        if (isset($_GET["search"])) $filters["search"] = $_GET["search"];
+        if (isset($_GET["limit"]))  $filters["limit"]  = $_GET["limit"];
+        if (isset($_GET["offset"])) $filters["offset"] = $_GET["offset"];
+        $rv = $api->ListLocations($filters);
+        break;
+
+    case "create_location":
+        if ($body === null)
+        {
+            $rv = $api->Fail("POST body (JSON) is required for this action.");
+            break;
+        }
+        $locref   = isset($body["locref"])   ? $body["locref"]   : "";
+        $locdescr = isset($body["locdescr"]) ? $body["locdescr"] : "";
+        $rv = $api->CreateLocation($locref, $locdescr);
+        break;
+
+    case "update_location":
+        if ($body === null)
+        {
+            $rv = $api->Fail("POST body (JSON) is required for this action.");
+            break;
+        }
+        $locid  = isset($body["locid"]) ? $body["locid"] : false;
+        $fields = array();
+        if (array_key_exists("locref", $body))   $fields["locref"]   = $body["locref"];
+        if (array_key_exists("locdescr", $body)) $fields["locdescr"] = $body["locdescr"];
+        $rv = $api->UpdateLocation($locid, $fields);
+        break;
+
+    case "delete_location":
+        if ($body === null)
+        {
+            $rv = $api->Fail("POST body (JSON) is required for this action.");
+            break;
+        }
+        $locid  = isset($body["locid"])   ? $body["locid"]   : false;
+        $confirm = isset($body["confirm"]) ? $body["confirm"] : false;
+        $rv = $api->DeleteLocation($locid, $confirm);
+        break;
+
+    case "list_categories":
+        $filters = array();
+        if (isset($_GET["search"])) $filters["search"] = $_GET["search"];
+        if (isset($_GET["limit"]))  $filters["limit"]  = $_GET["limit"];
+        if (isset($_GET["offset"])) $filters["offset"] = $_GET["offset"];
+        $rv = $api->ListCategories($filters);
+        break;
+
+    case "list_footprints":
+        $filters = array();
+        if (isset($_GET["search"])) $filters["search"] = $_GET["search"];
+        if (isset($_GET["limit"]))  $filters["limit"]  = $_GET["limit"];
+        if (isset($_GET["offset"])) $filters["offset"] = $_GET["offset"];
+        $rv = $api->ListFootprints($filters);
+        break;
+
+    case "list_log":
+        $filters = array();
+        if (isset($_GET["logtype"])) $filters["logtype"] = $_GET["logtype"];
+        if (isset($_GET["uid"]))     $filters["uid"]     = $_GET["uid"];
+        if (isset($_GET["since"]))   $filters["since"]   = $_GET["since"];
+        if (isset($_GET["limit"]))   $filters["limit"]   = $_GET["limit"];
+        if (isset($_GET["offset"]))  $filters["offset"]  = $_GET["offset"];
+        $rv = $api->ListLog($filters);
+        break;
+
     default:
         $rv = $api->Fail("Unknown or missing action.");
         break;
