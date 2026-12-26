@@ -118,17 +118,9 @@ if (isset($_POST["btn_save"]))
 					$muid = $myparts->SessionMeUID();
 					$logmsg = "User created: ".$loginid.": ".$username;
 					$myparts->LogSave($dbh, LOGTYPE_USERNEW, $muid, $logmsg);
-					// Fetch the stored hash to display as the API token.
-					if ($apitoken !== false)
-					{
-						$q_tok = "select passwd from user where uid='".$dbh->insert_id."' ";
-						$s_tok = $dbh->query($q_tok);
-						if ($s_tok && ($r_tok = $s_tok->fetch_assoc()))
-						{
-							$apitoken = $r_tok["passwd"];
-							$s_tok->free();
-						}
-					}
+					// Fall through to render as the edit form for the new
+					// user, which displays the stored hash as the API token.
+					$uid = $dbh->insert_id;
 					$myparts->UpdateParent();
 				}
 			}
@@ -155,17 +147,6 @@ if (isset($_POST["btn_save"]))
 					$muid = $myparts->SessionMeUID();
 					$logmsg = "User updated: ".$loginid.": ".$username;
 					$myparts->LogSave($dbh, LOGTYPE_USERCHANGE, $muid, $logmsg);
-					// Fetch the stored hash to display as the API token.
-					if ($apitoken !== false)
-					{
-						$q_tok = "select passwd from user where uid='".$dbh->real_escape_string($uid)."' ";
-						$s_tok = $dbh->query($q_tok);
-						if ($s_tok && ($r_tok = $s_tok->fetch_assoc()))
-						{
-							$apitoken = $r_tok["passwd"];
-							$s_tok->free();
-						}
-					}
 				}
 				$myparts->UpdateParent();
 			}
@@ -227,6 +208,9 @@ if ($uid !== false)
 			$logincount = $r_p["logincount"];
 			$status = $r_p["status"];
 			$roleid = $r_p["roleid"];
+			// The stored password hash doubles as the API token, so it
+			// is always displayed in the edit form.
+			$apitoken = (isset($r_p["passwd"]) && $r_p["passwd"] != "" ? $r_p["passwd"] : false);
 			$s_p->free();
 		}
 		else
@@ -342,7 +326,7 @@ if ($apitoken !== false)
 		<input value="<?php print htmlentities($apitoken) ?>" name="apitoken" id="apitoken" type="text" class="input-formelement" form="form-user" readonly onclick="this.select()">
 	  </div>
       <div class="container container-pop-el">
-	    <span class="text-element" style="font-size:0.85em;color:#666">Use this hash as the X-API-Token header value for API access. It is shown once — copy it now.</span>
+	    <span class="text-element" style="font-size:0.85em;color:#666">Use this hash as the X-API-Token header value for API access.</span>
 	  </div>
 <?php
 }
