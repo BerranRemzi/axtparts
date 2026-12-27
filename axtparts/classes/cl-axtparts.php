@@ -9,7 +9,7 @@
 
 interface iaxtparts
 {
-	public function UserSave($dbh, $uid = false, $entry);
+	public function UserSave($dbh, $uid = false, $entry = array());
 	public function UserRead($dbh, $uid = false, $loginid = false);
 	public function UserLogin($dbh, $loginid, $passwd);
 	public function UserLogout($dbh);
@@ -75,7 +75,11 @@ interface iaxtparts
 	public function ColumnFiltersRead($names);
 	public function ColumnFiltersQuery($filters);
 	public function ColumnFiltersWhere($dbh, $filters, $textcols, $numcols = array());
-	public function ColumnFilterCell($name, $value, $brk = "B0", $numeric = false);
+	public function GlobalSearchQuery($search);
+	public function GlobalSearchWhere($dbh, $search, $columns);
+	public function GlobalSearchCell($value);
+	public function ColumnFilterCell($name, $value, $brk = "B0", $numeric = false, $options = false);
+	public function ColumnFilterOptions($dbh, $column, $from, $where);
 
 }
 
@@ -106,7 +110,7 @@ class axtparts implements iaxtparts
 	* @desc Attempts to update/create the user record with the entry.
 	*/
 	public function 
-	UserSave($dbh, $uid = false, $entry)
+	UserSave($dbh, $uid = false, $entry = array())
 	{
 		require_once("config/config-axtparts.php");
 		$rv = array();
@@ -1495,6 +1499,50 @@ class axtparts implements iaxtparts
 	}
 
 	/**
+	* @return string. URL fragment for the active global search.
+	* @param string $search. Global search value.
+	* @desc Serialises the global search into a query string fragment.
+	 */
+	public function
+	GlobalSearchQuery($search)
+	{
+		return ($search === "" ? "" : "&q=".urlencode($search));
+	}
+
+	/**
+	* @return array. A single OR condition, or an empty array.
+	* @param object $dbh. mysqli handle used to escape the search value.
+	* @param string $search. Global search value.
+	* @param array $columns. SQL expressions searched as text.
+	* @desc Builds a global LIKE search across the supplied columns.
+	 */
+	public function
+	GlobalSearchWhere($dbh, $search, $columns)
+	{
+		if ($search === "" || count($columns) == 0)
+			return array();
+
+		$value = $dbh->real_escape_string($search);
+		$conditions = array();
+		foreach ($columns as $column)
+			$conditions[] = "cast(".$column." as char) like '%".$value."%'";
+		return array("(".implode(" or ", $conditions).")");
+	}
+
+	/**
+	* @return void. Prints the global list search input.
+	* @param string $value. Current search value.
+	* @desc Renders a search input for searching all visible columns.
+	 */
+	public function
+	GlobalSearchCell($value)
+	{
+		print "<div class=\"container container-filtercell\">";
+		print "<input type=\"search\" class=\"input-global-search\" name=\"q\" value=\"".htmlentities((string)$value)."\" placeholder=\"Search all columns...\" title=\"Search across all columns\" aria-label=\"Search all columns\">";
+		print "</div>\n";
+	}
+
+	/**
 	* @return void. Prints one filter cell for the grid filter row.
 	* Place the cells inside the same container-gridhead-* div as
 	* the sort header cells: they auto-place into the second grid
@@ -1504,16 +1552,71 @@ class axtparts implements iaxtparts
 	* @param string $brk. Breakpoint class B0/B1/B2, matching the
 	* column header cell it belongs under.
 	* @param bool $numeric. True to hint the numeric operators.
+	* @param array $options. Optional distinct values available in
+	* this column (string list). When given, the cell renders a
+	* select of those values plus a text search that narrows both
+	* the grid and the option list.
 	* @desc Renders a per-column filter input below the sort header.
 	 */
 	public function
-	ColumnFilterCell($name, $value, $brk = "B0", $numeric = false)
+	ColumnFilterCell($name, $value, $brk = "B0", $numeric = false, $options = false)
 	{
-		$ph = $numeric ? "&gt;=10, &lt;5, 12" : "Filter&hellip;";
-		$title = $numeric ? "Exact number or an operator: &gt;=, &lt;=, &gt; or &lt; followed by a number" : "Filter this column";
 		print "<div class=\"container container-gridhead-el-".$brk." gridfilter-cell\">";
-		print "<input type=\"search\" class=\"input-gridfilter\" name=\"ft_".htmlentities($name)."\" value=\"".htmlentities($value)."\" placeholder=\"".$ph."\" title=\"".$title."\">";
+		if (is_array($options))
+		{
+			// Text search box: narrows the grid (LIKE) and the option list
+			print "<input type=\"search\" class=\"input-gridfiltersearch\" name=\"fs_".htmlentities($name)."\" value=\"\" placeholder=\"Find&hellip;\" title=\"Type to narrow the options below\">";
+			// Option list: All + the distinct values of this column
+			print "<select class=\"select-gridfilteropts\" name=\"ft_".htmlentities($name)."\" title=\"Filter this column\">";
+			print "<option value=\"\">All</option>";
+			$found = false;
+			foreach ($options as $opt)
+			{
+				$sel = "";
+				if ($opt === $value) { $sel = " selected"; $found = true; }
+				print "<option value=\"".htmlentities($opt)."\"".$sel.">".htmlentities($opt)."</option>";
+			}
+			if (!$found && $value !== "")
+				print "<option value=\"".htmlentities($value)."\" selected>".htmlentities($value)."</option>";
+			print "</select>";
+		}
+		else
+		{
+			$ph = $numeric ? "&gt;=10, &lt;5, 12" : "Filter&hellip;";
+			$title = $numeric ? "Exact number or an operator: &gt;=, &lt;=, &gt; or &lt; followed by a number" : "Filter this column";
+			print "<input type=\"search\" class=\"input-gridfilter\" name=\"ft_".htmlentities($name)."\" value=\"".htmlentities($value)."\" placeholder=\"".$ph."\" title=\"".$title."\">";
+		}
 		print "</div>\n";
+	}
+
+	/**
+	* @return array. Distinct values of a column, for the filter
+	* option lists.
+	* @param object $dbh. mysqli handle.
+	* @param string $column. SQL column expression to list.
+	* @param string $from. FROM clause (joins included).
+	* @param array $where. WHERE conditions (may be empty), usually
+	* the active filters so the options reflect the narrowed set.
+	* @desc Queries the distinct values available in one column.
+	 */
+	public function
+	ColumnFilterOptions($dbh, $column, $from, $where)
+	{
+		$opts = array();
+		$q = "select distinct ".$column." as v "
+			. "\n from ".$from." "
+			;
+		$cond = array_merge((array)$where, array($column." is not null", $column." != ''"));
+		$q .= "\n where ".implode(" and ", $cond)." ";
+		$q .= "\n order by ".$column." limit 500";
+		$s = $dbh->query($q);
+		if ($s)
+		{
+			while ($r = $s->fetch_assoc())
+				$opts[] = $r["v"];
+			$s->free();
+		}
+		return $opts;
 	}
 }
 	

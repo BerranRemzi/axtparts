@@ -7,10 +7,9 @@
  * system UI font, small muted uppercase column
  * headers, amber accents and rounded controls.
  *
- * Loaded after wireframe-theme.min.css and before
- * main.css / responsive.css, overriding only
- * colors, fonts, radii and shadows; layout from
- * the other stylesheets is untouched.
+ * Loaded after the legacy stylesheets, overriding
+ * theme tokens and the layouts needed for the
+ * centered content and modern filter controls.
  *
  * Dark mode follows the OS preference.
 ************************************************/
@@ -228,9 +227,19 @@ a.link-button.btn-tab-active:hover {
   box-shadow: var(--axt-shadow);
 }
 
+/* Legacy fixed width/height + padding-top pushes the label low;
+ * normalize like the other buttons so labels center. */
 a.link-button.btn-context,
 a.link-button.btn-context-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-height: 30px;
   padding: 7px 12px;
+  line-height: 1.2;
   font-size: 13px;
   border: 1px solid var(--axt-color-border);
   border-radius: var(--axt-radius-sm);
@@ -280,8 +289,12 @@ span.text-element.text-pagination-num {
 }
 
 a.link-text.link-pagination-num {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   min-width: 26px;
+  min-height: 26px;
   padding: 3px 8px;
   border-radius: var(--axt-radius-sm);
   color: var(--axt-color-text-muted);
@@ -334,6 +347,10 @@ a.link-text.link-gridhead-column:hover {
   background-color: transparent;
   padding: 0 2px 5px;
   border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: flex-start;
 }
 
 .container.gridfilter-cell input.input-gridfilter {
@@ -347,9 +364,36 @@ a.link-text.link-gridhead-column:hover {
   color: var(--axt-color-text);
 }
 
-.container.gridfilter-cell input.input-gridfilter:focus {
+.container.gridfilter-cell input.input-gridfilter:focus,
+.container.gridfilter-cell input.input-gridfiltersearch:focus,
+.container.gridfilter-cell select.select-gridfilteropts:focus {
   outline: 2px solid var(--axt-color-primary);
   outline-offset: 1px;
+}
+
+/* Option-list cell: a Find… box above a select listing the
+ * distinct values available in the column. */
+.container.gridfilter-cell input.input-gridfiltersearch {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  font-size: 12px;
+  border: 1px solid var(--axt-color-border);
+  border-radius: 6px;
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+}
+
+.container.gridfilter-cell select.select-gridfilteropts {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 5px;
+  font-size: 12px;
+  border: 1px solid var(--axt-color-border);
+  border-radius: 6px;
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+  min-width: 0;
 }
 
 /* ---- Data rows: card-like separated rows ---- */
@@ -436,7 +480,7 @@ a.link-text.link-abletter-active:hover {
   color: var(--axt-color-primary-contrast);
 }
 
-/* ---- Filter line (legacy band above grids) ---- */
+/* ---- Global search above grids ---- */
 
 form.form-container[class*="form-filterline-"] {
   margin: 10px 0;
@@ -445,20 +489,54 @@ form.form-container[class*="form-filterline-"] {
   background-color: var(--axt-color-surface);
   box-shadow: var(--axt-shadow);
   align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column-gap: 10px;
 }
 
 .container.container-filtercell {
   background-color: transparent;
 }
 
+@media (max-width: 600px) {
+  form.form-container[class*="form-filterline-"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---- Buttons and inputs ---- */
 
-button.btn-filterline,
+/* Legacy main.css sizes buttons with fixed width/height and no
+ * box-sizing; extra padding pushes the label out of the box and
+ * off-center. Normalize: content-driven size, border-box, flex
+ * centering, so every button label is dead-center. */
+button.btn-global-search,
+button.btn-login,
+button.btn-logout,
+button.btn-pop-update,
+button.btn-pop-delete,
+.btn-save,
+.btn-new,
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 76px;
+  height: auto;
+  min-height: 32px;
+  margin: 2px 0;
+  padding: 7px 14px;
+  line-height: 1.2;
+  vertical-align: middle;
+  text-align: center;
+}
+
+button.btn-global-search,
 button.btn-login,
 button.btn-pop-update,
 .btn-save,
 .btn-new {
-  padding: 8px 14px;
   font-size: 13px;
   border: 1px solid var(--axt-color-primary);
   border-radius: var(--axt-radius-sm);
@@ -468,7 +546,7 @@ button.btn-pop-update,
   cursor: pointer;
 }
 
-button.btn-filterline:hover,
+button.btn-global-search:hover,
 button.btn-login:hover,
 button.btn-pop-update:hover,
 .btn-save:hover,
@@ -479,7 +557,6 @@ button.btn-pop-update:hover,
 
 button.btn-pop-delete,
 .btn-delete {
-  padding: 8px 14px;
   font-size: 13px;
   border: 1px solid var(--axt-color-danger);
   border-radius: var(--axt-radius-sm);
@@ -496,6 +573,7 @@ button.btn-pop-delete:hover,
 }
 
 input.input-formelement,
+input.input-global-search,
 input[type=password].passwd-login,
 input[type=password].passwd-formelement,
 input[type=text].input-form-dateelement,
@@ -509,6 +587,18 @@ textarea {
   background-color: var(--axt-color-surface);
   color: var(--axt-color-text);
   box-shadow: none;
+}
+
+.container.container-filtercell input.input-global-search {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+button.btn-global-search {
+  min-width: 110px;
+  padding: 6px 12px;
+  white-space: nowrap;
 }
 
 label.label.label-formitem {

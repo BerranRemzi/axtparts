@@ -15,7 +15,6 @@
 //      3=manufacturer
 //      4=mfg code
 //		5=comp state
-// $fc: filter category
 
 session_start();
 header("Cache-control: private");
@@ -27,7 +26,6 @@ $formfile = "frm-components.php";
 $formname = "components";
 $formtitle= "Components";
 $rpp = 30;
-$var_fc = "filter_fc";
 
 $myparts = new axtparts();
 
@@ -73,41 +71,19 @@ if (isset($_GET['sd']))
 if ($sd !== 0 && $sd !== 1)
 	$sd = 0;
 	
-$fc = false;
-if (isset($_GET['fc']))
-	$fc = trim($_GET["fc"]);
-
 // Per-column filters (ft_* GET parameters)
 $ftnames = array("pn", "descr", "cat", "mfg", "dsfile", "state");
 $ft = $myparts->ColumnFiltersRead($ftnames);
-$ftq = $myparts->ColumnFiltersQuery($ft);
+$gsearch = isset($_GET["q"]) ? trim($_GET["q"]) : "";
+$ftq = $myparts->ColumnFiltersQuery($ft).$myparts->GlobalSearchQuery($gsearch);
 
-if (isset($_POST["btn_filter"]))
+if (isset($_POST["btn_search"]))
 {
-	if (isset($_POST["sel-partcat"]))
-	{
-		$fc = trim($_POST["sel-partcat"]);
-		$myparts->SessionVarSave($var_fc, $fc);
-	}
-	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".urlencode($fc)."&pg=".$pg.$ftq;
+	$gsearch = isset($_POST["q"]) ? trim($_POST["q"]) : $gsearch;
+	$ftq = $myparts->ColumnFiltersQuery($ft).$myparts->GlobalSearchQuery($gsearch);
+	$urlq = "?sc=".$sc."&sd=".$sd."&pg=0".$ftq;
 	print "<script type=\"text/javascript\">top.location.href='".$formfile.$urlq."'</script>\n";
 }
-
-// If false, then read out the last value saved.
-// Otherwise save the selected value
-if ($fc === false)
-{
-	$f = $myparts->SessionVarRead($var_fc);
-	if ($f === false)
-	{
-		$fc = "";
-		$myparts->SessionVarSave($var_fc, $fc);
-	}
-	else 
-		$fc = $f;
-}
-else 
-	$myparts->SessionVarSave($var_fc, $fc);
 
 // Retrieve the components for display
 $dset = array();
@@ -119,12 +95,9 @@ $q_p = "select * from components "
 	. "\n left join footprint on footprint.fprintid=parts.footprint "
 	;
 
-// filter by category and column filters if selected
 // The Mfg Part column shows mfgname (mfgcode); the mfg filter
 // matches either, the dsfile filter matches the datasheet file
 $ftwhere = array();
-if (($fc !== false) && ($fc != ""))
-	$ftwhere[] = "parts.partcatid='".$dbh->real_escape_string($fc)."' ";
 $ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
 	array(
 		"pn" => "partnumber",
@@ -134,8 +107,38 @@ $ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
 		"dsfile" => "datasheetpath",
 		"state" => "statedescr",
 	)));
+$ftwhere = array_merge($ftwhere, $myparts->GlobalSearchWhere($dbh, $gsearch, array(
+	"partnumber",
+	"partdescr",
+	"catdescr",
+	"mfgname",
+	"mfgcode",
+	"datasheetpath",
+	"statedescr",
+)));
 if (count($ftwhere) > 0)
 	$q_p .= "\n where ".implode(" and ", $ftwhere);
+
+// Option lists for the category and status columns
+$ftfrom = "components "
+	. "\n left join parts on parts.partid=components.partid "
+	. "\n left join datasheets on datasheets.dataid=components.datasheet "
+	. "\n left join compstates on compstates.compstateid=components.compstateid "
+	. "\n left join pgroups on pgroups.partcatid=parts.partcatid "
+	;
+$ftwhere_nocat = array();
+$ftwhere_nostate = array();
+foreach ($ftwhere as $cond)
+{
+	if (strpos($cond, "catdescr") === false)
+		$ftwhere_nocat[] = $cond;
+	if (strpos($cond, "statedescr") === false)
+		$ftwhere_nostate[] = $cond;
+}
+$ftopts = array(
+	"cat" => $myparts->ColumnFilterOptions($dbh, "catdescr", $ftfrom, $ftwhere_nocat),
+	"state" => $myparts->ColumnFilterOptions($dbh, "statedescr", $ftfrom, $ftwhere_nostate),
+);
 	
 // Sort direction keyword and order-by clause from the shared helper.
 // partnumber is the default sort category when $sc is unknown.
@@ -179,6 +182,7 @@ if ($s_p)
 // Get total number of components for page calculations
 $q = "select count(*) as nc from components"
 	. "\n left join parts on parts.partid=components.partid "
+	. "\n left join datasheets on datasheets.dataid=components.datasheet "
 	. "\n left join pgroups on pgroups.partcatid=parts.partcatid "
 	. "\n left join compstates on compstates.compstateid=components.compstateid "
 	;
@@ -230,8 +234,6 @@ $tabparams["tabon"] = "Parts";
 $tabparams["tabs"] = $_cfg_tabs;
 	
 $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
-if (($fc !== false) && ($fc != ""))
-	$url .= "&fc=".urlencode($fc);
 $url .= $ftq;
 
 ?>
@@ -284,8 +286,6 @@ $url .= $ftq;
     <div class="container container-pagination"><span class="text-element text-pagination-label">Page:</span>
 <?php
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
-if (($fc !== false) && ($fc != ""))
-	$urlq .= "&fc=".urlencode($fc);
 $urlq .= $ftq;
 	
 for ($i = 0; $i < $np; $i++)
@@ -301,41 +301,37 @@ for ($i = 0; $i < $np; $i++)
       <hr>
     </div>
     <form class="form-container form-filterline-components" name="form-filter" id="form-filter" action="<?php print $url ?>" method="post">
+      <?php $myparts->GlobalSearchCell($gsearch); ?>
       <div class="container container-filtercell">
-	    <button type="submit" class="btn-filterline" form="form-filter" name="btn_filter" id="btn_filter" value="Filter" formaction="<?php print $url ?>">Apply Filter</button>
-	  </div>
-      <div class="container container-filtercell">
-	    <select name="sel-partcat" class="select sel-filterline" form="form-filter">
-	      <?php $myparts->RenderOptionList($list_partcat, $fc, false); ?>
-        </select>
-	  </div>
+        <button type="submit" class="btn-global-search" form="form-filter" name="btn_search" value="Search">Apply Search</button>
+      </div>
     </form>
     <div class="container container-gridhead-components">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Category<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Category<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Mfg Part<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Mfg Part<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=6&sd=".($sc=="6"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">DSht<?php if($sc=="6") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=6&sd=".($sc=="6"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">DSht<?php if($sc=="6") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Status<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Status<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
 <?php
 $myparts->ColumnFilterCell("pn", $ft["pn"], "B0");
 $myparts->ColumnFilterCell("descr", $ft["descr"], "B0");
-$myparts->ColumnFilterCell("cat", $ft["cat"], "B1");
+$myparts->ColumnFilterCell("cat", $ft["cat"], "B1", false, $ftopts["cat"]);
 $myparts->ColumnFilterCell("mfg", $ft["mfg"], "B2");
 $myparts->ColumnFilterCell("dsfile", $ft["dsfile"], "B2");
-$myparts->ColumnFilterCell("state", $ft["state"], "B2");
+$myparts->ColumnFilterCell("state", $ft["state"], "B2", false, $ftopts["state"]);
 ?>
     </div>
 <?php

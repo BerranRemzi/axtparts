@@ -123,10 +123,14 @@ function delClear()
 }
 
 // ---- Per-column grid filters ----
-// The filter inputs (input.input-gridfilter) live in the grid
-// header, outside any form. Navigating on Enter or on change
-// (blur with a modified value), rewriting the ft_* query params
-// and dropping the page number — like docs/INVENTORY.html.
+// Two cell types share the navigation helper:
+//   input.input-gridfilter      — text or numeric filter (Enter applies)
+//   .input-gridfiltersearch     — "Find..." box that narrows the option
+//                                list next to it (select.select-gridfilteropts)
+// The option select lives in the grid header, outside any form;
+// choosing an option navigates, preserving the other filters and
+// dropping the page number — like docs/INVENTORY.html.
+
 function gridFilterNav(input)
 {
   var url = new URL(window.location.href);
@@ -143,12 +147,32 @@ document.addEventListener("DOMContentLoaded", function() {
   for (var i = 0; i < inputs.length; i++)
   {
     (function(input) {
-      // Enter applies the filter; blurring does not, so the user
-      // can tab between filters and apply them together.
       input.addEventListener("keydown", function(e) {
         if (e.key === "Enter") { e.preventDefault(); gridFilterNav(input); }
       });
       input.addEventListener("search", function() { gridFilterNav(input); });
     })(inputs[i]);
+  }
+
+  // Option-list filters: the Find box narrows the sibling select's
+  // options live; picking an option applies the filter immediately.
+  var cells = document.querySelectorAll(".gridfilter-cell");
+  for (var c = 0; c < cells.length; c++)
+  {
+    var find = cells[c].querySelector("input.input-gridfiltersearch");
+    var sel = cells[c].querySelector("select.select-gridfilteropts");
+    if (!find || !sel)
+      continue;
+    (function(find, sel) {
+      find.addEventListener("input", function() {
+        var q = find.value.toLowerCase();
+        for (var o = 0; o < sel.options.length; o++)
+        {
+          var opt = sel.options[o];
+          opt.hidden = (o > 0) && (opt.text.toLowerCase().indexOf(q) === -1);
+        }
+      });
+      sel.addEventListener("change", function() { gridFilterNav(sel); });
+    })(find, sel);
   }
 });

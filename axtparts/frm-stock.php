@@ -14,7 +14,6 @@
 //      2=description
 //      3=location
 //		4=loc ref
-// $fc: filter category
 
 session_start();
 header("Cache-control: private");
@@ -26,7 +25,6 @@ $formfile = "frm-stock.php";
 $formname = "stock";
 $formtitle= "Stock Sheet";
 $rpp = 30;
-$var_fc = "filter_fc";
 
 $myparts = new axtparts();
 
@@ -72,41 +70,19 @@ if (isset($_GET['sd']))
 if ($sd !== 0 && $sd !== 1)
 	$sd = 0;
 	
-$fc = false;
-if (isset($_GET['fc']))
-	$fc = trim($_GET["fc"]);
-
 // Per-column filters (ft_* GET parameters)
 $ftnames = array("pn", "descr", "locref", "qty", "locn");
 $ft = $myparts->ColumnFiltersRead($ftnames);
-$ftq = $myparts->ColumnFiltersQuery($ft);
+$gsearch = isset($_GET["q"]) ? trim($_GET["q"]) : "";
+$ftq = $myparts->ColumnFiltersQuery($ft).$myparts->GlobalSearchQuery($gsearch);
 
-if (isset($_POST["btn_filter"]))
+if (isset($_POST["btn_search"]))
 {
-	if (isset($_POST["sel-partcat"]))
-	{
-		$fc = trim($_POST["sel-partcat"]);
-		$myparts->SessionVarSave($var_fc, $fc);
-	}
-	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".urlencode($fc)."&pg=".$pg.$ftq;
+	$gsearch = isset($_POST["q"]) ? trim($_POST["q"]) : $gsearch;
+	$ftq = $myparts->ColumnFiltersQuery($ft).$myparts->GlobalSearchQuery($gsearch);
+	$urlq = "?sc=".$sc."&sd=".$sd."&pg=0".$ftq;
 	print "<script type=\"text/javascript\">top.location.href='".$formfile.$urlq."'</script>\n";
 }
-
-// If false, then read out the last value saved.
-// Otherwise save the selected value
-if ($fc === false)
-{
-	$f = $myparts->SessionVarRead($var_fc);
-	if ($f === false)
-	{
-		$fc = "";
-		$myparts->SessionVarSave($var_fc, $fc);
-	}
-	else 
-		$fc = $f;
-}
-else 
-	$myparts->SessionVarSave($var_fc, $fc);
 
 // Retrieve the stock for display
 $dset = array();
@@ -117,10 +93,7 @@ $q_p = "select * from stock "
 	. "\n where qty>0 "
 	;
 
-// filter by category and column filters if selected
 $ftwhere = array();
-if (($fc !== false) && ($fc != ""))
-	$ftwhere[] = "parts.partcatid='".$dbh->real_escape_string($fc)."' ";
 $ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
 	array(
 		"pn" => "partnumber",
@@ -131,8 +104,37 @@ $ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
 	array(
 		"qty" => "qty",
 	)));
+$ftwhere = array_merge($ftwhere, $myparts->GlobalSearchWhere($dbh, $gsearch, array(
+	"partnumber",
+	"partdescr",
+	"locref",
+	"qty",
+	"locdescr",
+)));
 if (count($ftwhere) > 0)
 	$q_p .= "\n and ".implode(" and ", $ftwhere);
+
+// Option lists for the location columns: distinct values remaining
+// after the OTHER filters.
+$ftfrom = "stock "
+	. "\n left join locn on locn.locid=stock.locid "
+	. "\n left join parts on parts.partid=stock.partid "
+	. "\n left join pgroups on pgroups.partcatid=parts.partcatid "
+	;
+$ftwhere_nolocref = array();
+$ftwhere_nolocn = array();
+foreach ($ftwhere as $cond)
+{
+	if (strpos($cond, "locref") === false)
+		$ftwhere_nolocref[] = $cond;
+	if (strpos($cond, "locdescr") === false)
+		$ftwhere_nolocn[] = $cond;
+}
+$basecond = array("qty>0");
+$ftopts = array(
+	"locref" => $myparts->ColumnFilterOptions($dbh, "locref", $ftfrom, array_merge($basecond, $ftwhere_nolocref)),
+	"locn" => $myparts->ColumnFilterOptions($dbh, "locdescr", $ftfrom, array_merge($basecond, $ftwhere_nolocn)),
+);
 	
 // Sort direction keyword and order-by clause from the shared helper
 $sortcols = array(
@@ -224,8 +226,6 @@ $tabparams["tabon"] = "Parts";
 $tabparams["tabs"] = $_cfg_tabs;
 
 $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
-if (($fc !== false) && ($fc != ""))
-	$url .= "&fc=".urlencode($fc);
 $url .= $ftq;
 	
 ?>
@@ -278,8 +278,6 @@ $url .= $ftq;
     <div class="container container-pagination"><span class="text-element text-pagination-label">Page:</span>
 <?php
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
-if (($fc !== false) && ($fc != ""))
-	$urlq .= "&fc=".urlencode($fc);
 $urlq .= $ftq;
 	
 for ($i = 0; $i < $np; $i++)
@@ -295,36 +293,33 @@ for ($i = 0; $i < $np; $i++)
       <hr>
     </div>
     <form class="form-container form-filterline-stock" name="form-filter" id="form-filter" action="<?php print $url ?>" method="post">
+      <?php $myparts->GlobalSearchCell($gsearch); ?>
       <div class="container container-filtercell">
-	    <button type="submit" class="btn-filterline" form="form-filter" name="btn_filter" value="Filter" formaction="<?php print $url ?>">Apply&nbsp;Filter</button>
-	  </div>
-      <div class="container container-filtercell">
-	    <select name="sel-partcat" class="select sel-filterline" form="form-filter">
-          <?php $myparts->RenderOptionList($list_partcat, $fc, false); ?>
-        </select></div>
+        <button type="submit" class="btn-global-search" form="form-filter" name="btn_search" value="Search">Apply Search</button>
+      </div>
     </form>
     <div class="container container-gridhead-stock">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Loc Ref<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Loc Ref<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Qty<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Qty<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Location<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Location<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
 <?php
 $myparts->ColumnFilterCell("pn", $ft["pn"], "B0");
 $myparts->ColumnFilterCell("descr", $ft["descr"], "B0");
-$myparts->ColumnFilterCell("locref", $ft["locref"], "B1");
+$myparts->ColumnFilterCell("locref", $ft["locref"], "B1", false, $ftopts["locref"]);
 $myparts->ColumnFilterCell("qty", $ft["qty"], "B1", true);
-$myparts->ColumnFilterCell("locn", $ft["locn"], "B2");
+$myparts->ColumnFilterCell("locn", $ft["locn"], "B2", false, $ftopts["locn"]);
 ?>
     </div>
 <?php
@@ -337,7 +332,7 @@ if ($myparts->SessionMePrivilegeBit(UPRIV_PARTS) || $myparts->SessionMePrivilege
 	if ($myparts->SessionMePrivilegeBit(UPRIV_PARTS))
 	{
 ?>
-        <a class="link-text link-grid-addline" href="javascript:popupOpener('pop-part.php<?php print ($fc === false ? "" : "?fc=".$fc) ?>','pop_part',600,900)">Add Part...</a>
+        <a class="link-text link-grid-addline" href="javascript:popupOpener('pop-part.php','pop_part',600,900)">Add Part...</a>
 <?php
 	}
 ?>
@@ -369,7 +364,7 @@ for ($i = 0; $i < $nd; $i++)
 ?>
     <div class="container container-grid-data-stock">
       <div class="container container-grid-dataitem-B0-<?php print $stline ?>">
-        <a class="link-text link-grid-dataitem" href="javascript:popupOpener('pop-part.php?partid=<?php print $dset[$i]["partid"].($fc === false ? "" : "&fc=".$fc) ?>','pop_part',600,900)"><?php print htmlentities($dset[$i]["partnumber"]) ?></a>
+        <a class="link-text link-grid-dataitem" href="javascript:popupOpener('pop-part.php?partid=<?php print $dset[$i]["partid"] ?>','pop_part',600,900)"><?php print htmlentities($dset[$i]["partnumber"]) ?></a>
       </div>
       <div class="container container-grid-dataitem-B0-<?php print $stline ?>">
         <span class="text-element text-grid-dataitem"><?php print htmlentities($dset[$i]["partdescr"]) ?></span>
