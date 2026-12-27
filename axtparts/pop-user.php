@@ -85,11 +85,17 @@ if (isset($_POST["btn_save"]))
 				$passwd = trim($_POST["passwd"]);
 			else 
 				$passwd = "";
-				
+			
 			if ($passwd != "")
+			{
 				$hpasswd = $myparts->Passwd_ssha1($passwd);
+				$apitoken = $hpasswd;
+			}
 			else 
+			{
 				$hpasswd = false;
+				$apitoken = false;
+			}
 			
 			if ($uid === false)
 			{
@@ -112,6 +118,9 @@ if (isset($_POST["btn_save"]))
 					$muid = $myparts->SessionMeUID();
 					$logmsg = "User created: ".$loginid.": ".$username;
 					$myparts->LogSave($dbh, LOGTYPE_USERNEW, $muid, $logmsg);
+					// Fall through to render as the edit form for the new
+					// user, which displays the stored hash as the API token.
+					$uid = $dbh->insert_id;
 					$myparts->UpdateParent();
 				}
 			}
@@ -199,6 +208,9 @@ if ($uid !== false)
 			$logincount = $r_p["logincount"];
 			$status = $r_p["status"];
 			$roleid = $r_p["roleid"];
+			// The stored password hash doubles as the API token, so it
+			// is always displayed in the edit form.
+			$apitoken = (isset($r_p["passwd"]) && $r_p["passwd"] != "" ? $r_p["passwd"] : false);
 			$s_p->free();
 		}
 		else
@@ -219,6 +231,7 @@ else
 	$status = 0;
 	$roleid = 0;
 	$urlargs = "";
+	$apitoken = false;
 }
 
 // Get a list of roles for the selector
@@ -306,6 +319,20 @@ $url = $formfile.$urlargs;
 	    <label class="label label-formitem" form="form-user" for="logincount">Login Count</label>
 		<input value="<?php print htmlentities($logincount) ?>" name="logincount" type="text" class="input-formelement" form="form-user" maxlength="10" title="Login count" readonly>
 	  </div>
+<?php
+if ($apitoken !== false)
+{
+?>
+      <div class="container container-pop-el">
+	    <label class="label label-formitem" form="form-user" for="apitoken">API Token (password hash)</label>
+		<input value="<?php print htmlentities($apitoken) ?>" name="apitoken" id="apitoken" type="text" class="input-formelement" form="form-user" readonly onclick="this.select()">
+	  </div>
+      <div class="container container-pop-el">
+	    <span class="text-element" style="font-size:0.85em;color:#666">Use this hash as the X-API-Token header value for API access.</span>
+	  </div>
+<?php
+}
+?>
       <div class="container container-pop-btn">
 	    <button type="submit" class="btn-pop-update" form="form-user" formaction="<?php print $url ?>" value="Save" name="btn_save" id="btn_save" onclick="delClear()">Save</button>
 <?php

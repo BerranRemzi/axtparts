@@ -20,6 +20,18 @@ A demonstration site exists at https://axtsystems.com/axtparts/index.php
 
 Login with username 'demo' and password 'axtpartsdemo'. The database is periodically flushed and reloaded to remove any junk.
 
+## JSON API
+
+A stateless JSON API is available at `api.php` in the application root, for
+scripts, automation and LLM agent tooling. It covers parts, stock and stock
+location management, catalog discovery and the audit log. See
+[docs/API.md](docs/API.md) for the full action reference, authentication
+details (per-user tokens via `X-API-User`/`X-API-Token` headers) and curl
+examples.
+
+Each user's API token is displayed in the Add/Edit User dialog when a
+password is set — give API clients a dedicated user with only the
+privileges they need.
 
 ## Getting Started
 
