@@ -75,7 +75,12 @@ if ($sd !== 0 && $sd !== 1)
 $fc = false;
 if (isset($_GET['fc']))
 	$fc = trim($_GET["fc"]);
-	
+
+// Per-column filters (ft_* GET parameters)
+$ftnames = array("pn", "descr", "locref", "qty", "locn");
+$ft = $myparts->ColumnFiltersRead($ftnames);
+$ftq = $myparts->ColumnFiltersQuery($ft);
+
 if (isset($_POST["btn_filter"]))
 {
 	if (isset($_POST["sel-partcat"]))
@@ -83,7 +88,7 @@ if (isset($_POST["btn_filter"]))
 		$fc = trim($_POST["sel-partcat"]);
 		$myparts->SessionVarSave($var_fc, $fc);
 	}
-	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".$fc."&pg=".$pg;
+	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".urlencode($fc)."&pg=".$pg.$ftq;
 	print "<script type=\"text/javascript\">top.location.href='".$formfile.$urlq."'</script>\n";
 }
 
@@ -112,9 +117,22 @@ $q_p = "select * from stock "
 	. "\n where qty>0 "
 	;
 
-// filter by category if selected
+// filter by category and column filters if selected
+$ftwhere = array();
 if (($fc !== false) && ($fc != ""))
-	$q_p .= "\n and parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+	$ftwhere[] = "parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+$ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
+	array(
+		"pn" => "partnumber",
+		"descr" => "partdescr",
+		"locref" => "locref",
+		"locn" => "locdescr",
+	),
+	array(
+		"qty" => "qty",
+	)));
+if (count($ftwhere) > 0)
+	$q_p .= "\n and ".implode(" and ", $ftwhere);
 	
 // Sort direction keyword and order-by clause from the shared helper
 $sortcols = array(
@@ -154,12 +172,13 @@ if ($s_p)
 
 // Get count for pagination
 $q = "select count(*) as nx from stock "
+	. "\n left join locn on locn.locid=stock.locid "
 	. "\n left join parts on parts.partid=stock.partid "
 	. "\n left join pgroups on pgroups.partcatid=parts.partcatid "
 	. "\n where qty>0 "
 	;
-if (($fc !== false) && ($fc != ""))
-	$q .= "\n and parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+if (count($ftwhere) > 0)
+	$q .= "\n and ".implode(" and ", $ftwhere);
 
 $s = $dbh->query($q);
 if ($s)
@@ -206,7 +225,8 @@ $tabparams["tabs"] = $_cfg_tabs;
 
 $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
 if (($fc !== false) && ($fc != ""))
-	$url .= "&fc=".$fc;
+	$url .= "&fc=".urlencode($fc);
+$url .= $ftq;
 	
 ?>
 <!DOCTYPE html>
@@ -259,7 +279,8 @@ if (($fc !== false) && ($fc != ""))
 <?php
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 if (($fc !== false) && ($fc != ""))
-	$urlq .= "&fc=".$fc;
+	$urlq .= "&fc=".urlencode($fc);
+$urlq .= $ftq;
 	
 for ($i = 0; $i < $np; $i++)
 {
@@ -284,20 +305,27 @@ for ($i = 0; $i < $np; $i++)
     </form>
     <div class="container container-gridhead-stock">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Loc Ref<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Loc Ref<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Qty<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Qty<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Location<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Location<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
+<?php
+$myparts->ColumnFilterCell("pn", $ft["pn"], "B0");
+$myparts->ColumnFilterCell("descr", $ft["descr"], "B0");
+$myparts->ColumnFilterCell("locref", $ft["locref"], "B1");
+$myparts->ColumnFilterCell("qty", $ft["qty"], "B1", true);
+$myparts->ColumnFilterCell("locn", $ft["locn"], "B2");
+?>
     </div>
 <?php
 if ($myparts->SessionMePrivilegeBit(UPRIV_PARTS) || $myparts->SessionMePrivilegeBit(UPRIV_STOCKLOCN))

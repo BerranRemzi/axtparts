@@ -1,65 +1,67 @@
 /************************************************
- Modern Theme for AXTParts
+ Inventory Theme for AXTParts
 ************************************************
- * Loaded after wireframe-theme.min.css and before
- * main.css. Overrides only colors, fonts, radii
- * and shadows via CSS custom properties and
- * targeted rules; layout from the other
- * stylesheets is untouched.
+ * Adapts the docs/INVENTORY.html design language
+ * to the axtparts class system: light gray page,
+ * white card surfaces, one dark sticky topbar,
+ * system UI font, small muted uppercase column
+ * headers, amber accents and rounded controls.
  *
- * Switching themes: swap theme-modern.css for
- * wireframe-theme.css in the page <head>, or keep
- * both and reorder — the last one wins.
+ * Loaded after wireframe-theme.min.css and before
+ * main.css / responsive.css, overriding only
+ * colors, fonts, radii and shadows; layout from
+ * the other stylesheets is untouched.
+ *
+ * Dark mode follows the OS preference.
 ************************************************/
 
 :root {
-  /* Design tokens — Filament-inspired neutral palette.
-     Filament v3 (Amber): #f59e0b; v4 demo uses #fbbf24. */
-  --axt-color-bg: #f8fafc;
+  /* Design tokens — INVENTORY.html palette */
+  --axt-color-bg: #f6f7f9;
   --axt-color-surface: #ffffff;
   --axt-color-header: #1e293b;
-  --axt-color-text: #0f172a;
-  --axt-color-text-muted: #64748b;
+  --axt-color-headbar: #eef1f5;
+  --axt-color-text: #1c2733;
+  --axt-color-text-muted: #65727f;
   --axt-color-primary: #f59e0b;
   --axt-color-primary-hover: #d97706;
   --axt-color-primary-contrast: #ffffff;
   --axt-color-accent: #0ea5e9;
   --axt-color-success: #16a34a;
   --axt-color-danger: #dc2626;
-  --axt-color-border: #e2e8f0;
-  --axt-color-row-even: #ffffff;
-  --axt-color-row-odd: #f8fafc;
-  --axt-color-focus: rgba(245, 158, 11, 0.35);
-  --axt-radius: 8px;
-  --axt-radius-sm: 6px;
+  --axt-color-border: #dde1e6;
+  --axt-color-hover: #f2f7fd;
+  --axt-radius: 10px;
+  --axt-radius-sm: 8px;
   --axt-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.08);
   --axt-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.14);
-  --axt-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --axt-font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+  --axt-font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --axt-font-mono: Consolas, Menlo, ui-monospace, monospace;
+  --axt-column-max: 1200px;
 }
 
 /* Dark mode follows the OS preference */
 @media (prefers-color-scheme: dark) {
   :root {
-    --axt-color-bg: #0b0f19;
-    --axt-color-surface: #111827;
-    --axt-color-header: #111827;
-    --axt-color-text: #e5e7eb;
+    --axt-color-bg: #10151d;
+    --axt-color-surface: #1a222c;
+    --axt-color-header: #0b0f19;
+    --axt-color-headbar: #1e293b;
+    --axt-color-text: #e5e9ee;
     --axt-color-text-muted: #94a3b8;
     --axt-color-primary: #fbbf24;
     --axt-color-primary-hover: #fcd34d;
     --axt-color-primary-contrast: #1f2937;
     --axt-color-accent: #38bdf8;
-    --axt-color-border: #1f2937;
-    --axt-color-row-even: #111827;
-    --axt-color-row-odd: #161e2e;
-    --axt-color-focus: rgba(251, 191, 36, 0.4);
+    --axt-color-border: #2a3542;
+    --axt-color-hover: #202b3a;
     --axt-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.4);
     --axt-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
   }
 }
 
-/* Base text and page */
+/* ---- Base ---- */
+
 body,
 input,
 select,
@@ -73,37 +75,42 @@ body {
   color: var(--axt-color-text);
 }
 
-/* Central page column: everything below the topbar aligns to a
- * centered max-width column, Filament-style. The topbar escapes the
- * column so it spans the full viewport width. */
+/* ---- Centered page column ----
+ * Everything sits in a centered max-width column.
+ * The dark topbar spans the full viewport width with
+ * its content aligned to the same column edges. */
+
 .container.container-body {
   background-color: transparent;
-  max-width: 1200px;
+  max-width: var(--axt-column-max);
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 20px;
   box-sizing: border-box;
 }
 
-/* Header — Filament-style dark full-width topbar */
-.container.container-header {
-  margin: 0 0 12px;
-  padding: 10px 16px;
-  max-width: none;
-  min-height: 56px;
-  border-radius: 0;
-  background-color: var(--axt-color-header);
-  box-shadow: none;
-  align-items: center;
+/* Full-width dark topbar: header + tabs, content aligned
+ * to the centered column. 100% width on the body parent
+ * (not 100vw) avoids the scrollbar-width overflow. */
+.container.container-header,
+.container.container-tabs {
+  width: calc(100% + 40px);
+  margin-left: -20px;
+  margin-right: -20px;
+  padding-left: max(20px, calc(50vw - var(--axt-column-max) / 2 + 20px));
+  padding-right: max(20px, calc(50vw - var(--axt-column-max) / 2 + 20px));
   box-sizing: border-box;
-  /* escape the centered column: stretch to viewport edges */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  /* topbar is a flex row: title block on the left, user + logout
-   * pinned to the right, on every viewport width */
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--axt-color-header);
+}
+
+.container.container-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
 .container.container-head-left,
@@ -117,33 +124,8 @@ body {
   margin-left: auto;
 }
 
-a.link-button.btn-logout,
-button.btn-logout {
-  /* main.css centers the logout button with auto margins; undo so
-   * it stays pinned right when the header column narrows */
-  margin-left: 8px;
-  margin-right: 0;
-  flex: 0 0 auto;
-}
-
-/* Tabs — centered under the topbar, same 1200px column */
-.container.container-tabs {
-  margin: 0 auto;
-  padding: 0;
-  min-width: 0;
-  max-width: 1200px;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
-  grid-auto-flow: column !important;
-  grid-template-columns: repeat(5, auto) !important;
-  grid-row-gap: 0;
-  justify-content: start;
-  justify-self: center;
-}
-
 span.text-element.text-head-siteheading {
-  color: #f8fafc;
+  color: #f6f7f9;
   font-weight: 600;
   font-size: 16px;
 }
@@ -152,76 +134,69 @@ span.text-element.text-head-pagetitle {
   color: #94a3b8;
   font-size: 14px;
   font-weight: 400;
-  padding-top: 14px;
+  padding-top: 0;
 }
 
 span.text-element.text-head-user {
   color: #cbd5e1;
   font-size: 13px;
+  padding: 0;
 }
 
-a.link-button.btn-logout {
+button.btn-logout {
+  margin-left: 8px;
+  margin-right: 0;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  font-size: 13px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--axt-radius-sm);
   background-color: rgba(255, 255, 255, 0.05);
   color: #e2e8f0;
+  cursor: pointer;
 }
 
-a.link-button.btn-logout:hover {
+button.btn-logout:hover {
   border-color: var(--axt-color-primary);
   background-color: var(--axt-color-primary);
   color: var(--axt-color-primary-contrast);
 }
 
-/* Tabs — horizontal navbar inside the dark topbar, aligned to the
- * centered 1200px page column like Filament's topbar content */
+/* Tabs — horizontal navbar inside the dark topbar */
 .container.container-tabs {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  max-width: none;
-  border-radius: 0;
-  background-color: var(--axt-color-header);
-  box-shadow: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
   grid-auto-flow: column !important;
-  grid-template-columns: repeat(5, auto) !important;
+  grid-template-columns: none !important;
   grid-row-gap: 0;
-  justify-content: start;
-  justify-self: center;
-  box-sizing: border-box;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  /* align first tab with the centered column's content edge */
-  padding-left: calc(50vw - 600px + 16px);
 }
 
-a.link-button.btn-tab {
+a.link-button.btn-tab,
+a.link-button.btn-tab-active {
   margin: 0;
-  padding: 12px 16px 10px;
+  padding: 10px 16px 8px;
   width: auto;
   height: auto;
   border: none;
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background-color: transparent;
-  color: #cbd5e1;
   font-weight: 500;
   font-size: 14px;
+  text-decoration: none;
+}
+
+a.link-button.btn-tab {
+  color: #cbd5e1;
 }
 
 a.link-button.btn-tab-active {
-  margin: 0;
-  padding: 12px 16px 10px;
-  width: auto;
-  height: auto;
-  border: none;
-  border-bottom: 2px solid var(--axt-color-primary);
-  border-radius: 0;
-  background-color: transparent;
+  border-bottom-color: var(--axt-color-primary);
   color: #ffffff;
   font-weight: 600;
-  font-size: 14px;
 }
 
 a.link-button.btn-tab:hover,
@@ -230,58 +205,103 @@ a.link-button.btn-tab-active:hover {
   color: #ffffff;
 }
 
-/* Context buttons — Filament pills row */
+/* ---- Section rules (between bands) ---- */
+
+.rule.rule-formsection hr,
+.rule.rule-popsection hr {
+  border: none;
+  border-top: 1px solid var(--axt-color-border);
+  margin: 0;
+}
+
+/* ---- Context buttons — pill row ---- */
+
 .container.container-contextbuttons,
 .container.container-contextbuttons-parts,
 .container.container-contextbuttons-components,
 .container.container-contextbuttons-admin,
 .container.container-contextbuttons-assy {
-  margin: 12px 0;
+  margin: 14px 0;
   padding: 8px 12px;
-  max-width: 1200px;
   border-radius: var(--axt-radius);
   background-color: var(--axt-color-surface);
   box-shadow: var(--axt-shadow);
 }
 
-a.link-button.btn-context {
+a.link-button.btn-context,
+a.link-button.btn-context-active {
+  padding: 7px 12px;
+  font-size: 13px;
   border: 1px solid var(--axt-color-border);
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-surface);
   color: var(--axt-color-text);
   font-weight: 500;
-  font-size: 13px;
-  box-shadow: var(--axt-shadow);
-}
-
-a.link-button.btn-context-active {
-  border: 1px solid var(--axt-color-primary);
-  border-radius: var(--axt-radius-sm);
-  background-color: rgba(245, 158, 11, 0.1);
-  color: var(--axt-color-primary-hover);
-  font-weight: 600;
-  font-size: 13px;
-  box-shadow: none;
+  text-decoration: none;
 }
 
 a.link-button.btn-context:hover {
   border-color: var(--axt-color-primary);
   color: var(--axt-color-primary-hover);
-  background-color: var(--axt-color-surface);
+}
+
+a.link-button.btn-context-active {
+  border-color: var(--axt-color-primary);
+  background-color: rgba(245, 158, 11, 0.12);
+  color: var(--axt-color-primary-hover);
+  font-weight: 600;
 }
 
 a.link-button.btn-context-active:hover {
-  background-color: rgba(245, 158, 11, 0.15);
+  background-color: rgba(245, 158, 11, 0.18);
   color: var(--axt-color-primary-hover);
 }
 
-/* Sortable column headers — Filament table style: uppercase, small,
- * muted, left aligned like the data beneath them */
+/* ---- Pagination — page chips ---- */
+
+.container.container-pagination {
+  margin: 10px 0;
+}
+
+span.text-element.text-pagination-label,
+span.text-element.text-pagination-num {
+  color: var(--axt-color-text-muted);
+  font-size: 12.5px;
+}
+
+span.text-element.text-pagination-num {
+  display: inline-block;
+  min-width: 26px;
+  padding: 3px 8px;
+  border-radius: var(--axt-radius-sm);
+  background-color: rgba(245, 158, 11, 0.15);
+  color: var(--axt-color-primary-hover);
+  font-weight: 600;
+}
+
+a.link-text.link-pagination-num {
+  display: inline-block;
+  min-width: 26px;
+  padding: 3px 8px;
+  border-radius: var(--axt-radius-sm);
+  color: var(--axt-color-text-muted);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+a.link-text.link-pagination-num:hover {
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-primary-hover);
+  text-decoration: none;
+}
+
+/* ---- Sortable column headers — INVENTORY style ---- */
+
 a.link-text.link-gridhead-column {
   color: var(--axt-color-text-muted);
   font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   text-decoration: none;
   text-align: left;
@@ -293,25 +313,89 @@ a.link-text.link-gridhead-column:hover {
   color: var(--axt-color-primary-hover);
 }
 
-/* Grid header/data cells: left-aligned text */
+/* Grid header row reads as the table head of a card. The -el-
+ * cells inside must not repeat the row background/border. */
+.container[class*="container-gridhead-"]:not([class*="container-gridhead-el-"]) {
+  background-color: var(--axt-color-headbar);
+  border-bottom: 1px solid var(--axt-color-border);
+}
+
 .container[class*="container-gridhead-el-"] {
-  text-align: left;
+  background-color: var(--axt-color-headbar);
+}
+
+/* Per-column filter row: filter cells live inside the
+ * gridhead container (second grid row, below the sort
+ * headers), styled like INVENTORY's filter row — small
+ * bordered inputs on the soft header band. The B1/B2
+ * breakpoint classes show/hide the filter inputs together
+ * with their column headers at each responsive width. */
+.container.gridfilter-cell {
+  background-color: transparent;
+  padding: 0 2px 5px;
+  border-bottom: none;
+}
+
+.container.gridfilter-cell input.input-gridfilter {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  font-size: 12.5px;
+  border: 1px solid var(--axt-color-border);
+  border-radius: 6px;
+  background-color: var(--axt-color-surface);
+  color: var(--axt-color-text);
+}
+
+.container.gridfilter-cell input.input-gridfilter:focus {
+  outline: 2px solid var(--axt-color-primary);
+  outline-offset: 1px;
+}
+
+/* ---- Data rows: card-like separated rows ---- */
+
+.container[class*="container-grid-data-"] {
+  background-color: var(--axt-color-surface);
+  border-bottom: 1px solid #edf0f3;
+}
+
+.container[class*="container-grid-data-"]:hover {
+  background-color: var(--axt-color-hover);
 }
 
 .container[class*="container-grid-dataitem-"] {
-  text-align: left;
+  background-color: transparent;
 }
 
-/* Data rows and links */
+/* Row background classes from main.css paint cells with
+ * accent colors; flatten them so rows read as one strip */
+.container.container-grid-dataitem-B0-evn,
+.container.container-grid-dataitem-B1-evn,
+.container.container-grid-dataitem-B2-evn,
+.container.container-grid-dataitem-B3-evn,
+.container.container-grid-dataitem-B0-odd,
+.container.container-grid-dataitem-B1-odd,
+.container.container-grid-dataitem-B2-odd,
+.container.container-grid-dataitem-B3-odd {
+  background-color: transparent;
+}
+
+/* Add-line row: muted, like INVENTORY's add row */
+.container[class*="container-grid-addline-el-"] {
+  background-color: transparent;
+}
+
+/* Data text and links */
 span.text-element.text-grid-dataitem {
   color: var(--axt-color-text);
   font-size: 13px;
+  font-family: var(--axt-font);
 }
 
 a.link-text.link-grid-dataitem {
   color: var(--axt-color-text);
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 13px;
   text-decoration: none;
 }
 
@@ -332,7 +416,8 @@ a.link-text.link-grid-addline:hover {
 }
 
 /* Alphabet letter buttons (search pages) */
-a.link-text.link-abletter {
+a.link-text.link-abletter,
+a.link-text.link-abletter-active {
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-surface);
   color: var(--axt-color-text);
@@ -340,10 +425,9 @@ a.link-text.link-abletter {
 }
 
 a.link-text.link-abletter-active {
-  border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-primary);
   color: var(--axt-color-primary-contrast);
-  border: 1px solid var(--axt-color-primary);
+  border-color: var(--axt-color-primary);
 }
 
 a.link-text.link-abletter:hover,
@@ -352,59 +436,36 @@ a.link-text.link-abletter-active:hover {
   color: var(--axt-color-primary-contrast);
 }
 
-/* Pagination — Filament page chips */
-span.text-element.text-pagination-label,
-span.text-element.text-pagination-num {
-  color: var(--axt-color-text-muted);
-  font-size: 13px;
-}
+/* ---- Filter line (legacy band above grids) ---- */
 
-span.text-element.text-pagination-num {
-  display: inline-block;
-  min-width: 26px;
-  padding: 3px 8px;
-  border-radius: var(--axt-radius-sm);
-  background-color: rgba(245, 158, 11, 0.15);
-  color: var(--axt-color-primary-hover);
-  font-weight: 600;
-}
-
-a.link-text.link-pagination-num {
-  display: inline-block;
-  min-width: 26px;
-  padding: 3px 8px;
-  border-radius: var(--axt-radius-sm);
-  color: var(--axt-color-text-muted);
-  font-size: 13px;
-  text-decoration: none;
-}
-
-a.link-text.link-pagination-num:hover {
+form.form-container[class*="form-filterline-"] {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: var(--axt-radius);
   background-color: var(--axt-color-surface);
-  color: var(--axt-color-primary-hover);
-  text-decoration: none;
+  box-shadow: var(--axt-shadow);
+  align-items: center;
 }
 
-/* Buttons and inputs — Filament amber buttons, gray-bordered fields */
+.container.container-filtercell {
+  background-color: transparent;
+}
+
+/* ---- Buttons and inputs ---- */
+
 button.btn-filterline,
 button.btn-login,
 button.btn-pop-update,
 .btn-save,
 .btn-new {
+  padding: 8px 14px;
+  font-size: 13px;
   border: 1px solid var(--axt-color-primary);
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-primary);
   color: var(--axt-color-primary-contrast);
   font-weight: 600;
-}
-
-button.btn-pop-delete,
-.btn-delete {
-  border: 1px solid var(--axt-color-danger);
-  border-radius: var(--axt-radius-sm);
-  background-color: transparent;
-  color: var(--axt-color-danger);
-  font-weight: 600;
+  cursor: pointer;
 }
 
 button.btn-filterline:hover,
@@ -413,6 +474,19 @@ button.btn-pop-update:hover,
 .btn-save:hover,
 .btn-new:hover {
   background-color: var(--axt-color-primary-hover);
+  border-color: var(--axt-color-primary-hover);
+}
+
+button.btn-pop-delete,
+.btn-delete {
+  padding: 8px 14px;
+  font-size: 13px;
+  border: 1px solid var(--axt-color-danger);
+  border-radius: var(--axt-radius-sm);
+  background-color: transparent;
+  color: var(--axt-color-danger);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 button.btn-pop-delete:hover,
@@ -428,12 +502,13 @@ input[type=text].input-form-dateelement,
 select.select.sel-filterline,
 select.select.sel-formitem,
 textarea {
+  padding: 8px 10px;
+  font-size: 14px;
   border: 1px solid var(--axt-color-border);
   border-radius: var(--axt-radius-sm);
   background-color: var(--axt-color-surface);
   color: var(--axt-color-text);
-  font-size: 14px;
-  box-shadow: var(--axt-shadow);
+  box-shadow: none;
 }
 
 label.label.label-formitem {
@@ -453,63 +528,39 @@ textarea:focus-visible {
   border-radius: var(--axt-radius-sm);
 }
 
-/* ---- Legacy accent band overrides ----
- * main.css paints the filter band, add-line and data rows with
- * 2000s-era accent colors; retint them with the design tokens. */
-.container.container-filtercell {
+/* ---- Login page ---- */
+
+.container.container-login-header {
+  background-color: var(--axt-color-header);
+  border-radius: var(--axt-radius);
+  padding: 16px 20px;
+  margin-top: 8vh;
+}
+
+.container.container-login-header span.text-head-siteheading {
+  color: #f6f7f9;
+}
+
+.container.container-login-header span.text-head-pagetitle {
+  color: #94a3b8;
+  padding-top: 2px;
+}
+
+form.form-container.form-login {
   background-color: transparent;
-}
-
-.container.container-grid-addline-el-B0,
-.container.container-grid-addline-el-B1,
-.container.container-grid-addline-el-B2,
-.container.container-grid-addline-el-B3 {
-  background-color: transparent;
-}
-
-/* Filament table rows: white surface, separated rows, amber hover.
- * The grid renders one container per row of cells; even/odd cells
- * inside stay flat so the row reads as a single table row. */
-.container.container-grid-dataitem-B0-evn,
-.container.container-grid-dataitem-B1-evn,
-.container.container-grid-dataitem-B2-evn,
-.container.container-grid-dataitem-B3-evn,
-.container.container-grid-dataitem-B0-odd,
-.container.container-grid-dataitem-B1-odd,
-.container.container-grid-dataitem-B2-odd,
-.container.container-grid-dataitem-B3-odd {
-  background-color: var(--axt-color-surface);
-}
-
-.container[class*="container-grid-data-"] {
-  background-color: var(--axt-color-surface);
-  border-bottom: 1px solid var(--axt-color-border);
-}
-
-.container[class*="container-grid-data-"]:hover {
-  background-color: #fffbeb;
-}
-
-@media (prefers-color-scheme: dark) {
-  .container[class*="container-grid-data-"]:hover {
-    background-color: #1f2937;
-  }
-}
-
-/* Sort-header row reads as the table head of a Filament card */
-.container[class*="container-gridhead-"] {
-  background-color: var(--axt-color-surface);
-  border-bottom: 2px solid var(--axt-color-border);
-}
-
-/* Filter band sits inside the card, no legacy purple */
-form.form-container[class*="form-filterline-"] {
-  background-color: transparent;
-}
-
-.container.container-footer {
   margin-top: 16px;
+}
+
+form.form-container.form-login .container-form-element-login {
   background-color: transparent;
+}
+
+.container.container-footer-login {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
 }
 
 span.text-element.text-footer-copyright {
@@ -520,4 +571,43 @@ span.text-element.text-footer-copyright {
   box-shadow: var(--axt-shadow);
   color: var(--axt-color-text-muted);
   font-size: 12px;
+  text-align: center;
+}
+
+/* ---- Pop dialogs (render inside <dialog>) ---- */
+
+form.form-container[class*="form-pop-"] {
+  background-color: transparent;
+}
+
+.container.container-pop-btn,
+.container.container-pop-el {
+  background-color: transparent;
+}
+
+span.text-element.text-poptitle {
+  color: var(--axt-color-text);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+span.text-element.text-pop-datalabel {
+  color: var(--axt-color-text-muted);
+  font-size: 13px;
+}
+
+/* ---- Footer ---- */
+
+.container.container-footer {
+  background-color: transparent;
+  border: none;
+  margin-top: 24px;
+  text-align: center;
+}
+
+/* Dark-mode row separators */
+@media (prefers-color-scheme: dark) {
+  .container[class*="container-grid-data-"] {
+    border-bottom-color: #232d3b;
+  }
 }

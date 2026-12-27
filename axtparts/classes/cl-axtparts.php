@@ -71,6 +71,11 @@ interface iaxtparts
 	public function getVariantDetails($dbh, $vid);
 	
 	public function FormRender_Tabs($params);
+	
+	public function ColumnFiltersRead($names);
+	public function ColumnFiltersQuery($filters);
+	public function ColumnFiltersWhere($dbh, $filters, $textcols, $numcols = array());
+	public function ColumnFilterCell($name, $value, $brk = "B0", $numeric = false);
 
 }
 
@@ -1419,6 +1424,96 @@ class axtparts implements iaxtparts
 			else
 				print "<a class=\"link-text link-pagination-num\" href=\"".$baseurl."&pg=".$i."\">".($i+1)."</a>";
 		}
+	}
+
+	/**
+	* @return array. Filter values keyed by name, "" when not set.
+	* @param array $names. Column filter names to read from the query
+	* string (the "ft_" prefix is added internally).
+	* @desc Reads the per-column filter inputs submitted with GET.
+	 */
+	public function
+	ColumnFiltersRead($names)
+	{
+		$f = array();
+		foreach ($names as $n)
+		{
+			$v = "";
+			if (isset($_GET["ft_".$n]))
+				$v = trim($_GET["ft_".$n]);
+			$f[$n] = $v;
+		}
+		return $f;
+	}
+
+	/**
+	* @return string. URL fragment "&ft_<name>=<value>" for every
+	* active filter, to be appended to sort and pagination links.
+	* @param array $filters. Filter values keyed by name ("" = inactive).
+	* @desc Serialises the column filters into a query string fragment.
+	 */
+	public function
+	ColumnFiltersQuery($filters)
+	{
+		$q = "";
+		foreach ($filters as $n => $v)
+		{
+			if ($v !== "")
+				$q .= "&ft_".urlencode($n)."=".urlencode($v);
+		}
+		return $q;
+	}
+
+	/**
+	* @return array. SQL condition strings, ready to join with " and ".
+	* @param object $dbh. mysqli handle used to escape the input.
+	* @param array $filters. Filter values keyed by name ("" = inactive).
+	* @param array $textcols. name => SQL column, matched with LIKE.
+	* @param array $numcols. name => SQL column, matched exactly or
+	* with >=/<=/>/< operators (e.g. ">=10", "<=5", ">0", "12").
+	* @desc Builds the WHERE conditions for the per-column filters.
+	 */
+	public function
+	ColumnFiltersWhere($dbh, $filters, $textcols, $numcols = array())
+	{
+		$w = array();
+		foreach ($filters as $n => $v)
+		{
+			if ($v === "")
+				continue;
+			if (isset($textcols[$n]))
+				$w[] = $textcols[$n]." like '%".$dbh->real_escape_string($v)."%'";
+			elseif (isset($numcols[$n]))
+			{
+				if (preg_match('/^(>=|<=|>|<)\s*([0-9]+(?:\.[0-9]+)?)$/', $v, $m))
+					$w[] = $numcols[$n]." ".$m[1]." ".$m[2];
+				elseif (is_numeric($v))
+					$w[] = $numcols[$n]." = ".floatval($v);
+			}
+		}
+		return $w;
+	}
+
+	/**
+	* @return void. Prints one filter cell for the grid filter row.
+	* Place the cells inside the same container-gridhead-* div as
+	* the sort header cells: they auto-place into the second grid
+	* row and inherit the column template at every breakpoint.
+	* @param string $name. Filter name (GET parameter "ft_<name>").
+	* @param string $value. Current filter value.
+	* @param string $brk. Breakpoint class B0/B1/B2, matching the
+	* column header cell it belongs under.
+	* @param bool $numeric. True to hint the numeric operators.
+	* @desc Renders a per-column filter input below the sort header.
+	 */
+	public function
+	ColumnFilterCell($name, $value, $brk = "B0", $numeric = false)
+	{
+		$ph = $numeric ? "&gt;=10, &lt;5, 12" : "Filter&hellip;";
+		$title = $numeric ? "Exact number or an operator: &gt;=, &lt;=, &gt; or &lt; followed by a number" : "Filter this column";
+		print "<div class=\"container container-gridhead-el-".$brk." gridfilter-cell\">";
+		print "<input type=\"search\" class=\"input-gridfilter\" name=\"ft_".htmlentities($name)."\" value=\"".htmlentities($value)."\" placeholder=\"".$ph."\" title=\"".$title."\">";
+		print "</div>\n";
 	}
 }
 	

@@ -74,7 +74,14 @@ if ($sd !== 0 && $sd !== 1)
 $fc = false;
 if (isset($_GET['fc']))
 	$fc = trim($_GET["fc"]);
-	
+
+// Per-column filters (ft_* GET parameters)
+$ftnames = array("pn", "descr", "cat", "fprint", "stock");
+$ft = $myparts->ColumnFiltersRead($ftnames);
+
+// URL fragment carrying the column filters through sort/page links
+$ftq = $myparts->ColumnFiltersQuery($ft);
+
 if (isset($_POST["btn_filter"]))
 {
 	if (isset($_POST["sel-partcat"]))
@@ -82,7 +89,7 @@ if (isset($_POST["btn_filter"]))
 		$fc = trim($_POST["sel-partcat"]);
 		$myparts->SessionVarSave($var_fc, $fc);
 	}
-	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".$fc."&pg=".$pg;
+	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".urlencode($fc)."&pg=".$pg.$ftq;
 	print "<script type=\"text/javascript\">top.location.href='".$formfile.$urlq."'</script>\n";
 }
 
@@ -112,8 +119,24 @@ $q_p = "select parts.*, footprint.*, pgroups.*, "
 	;
 
 // filter by category if selected
+// stockqty is a subquery alias; MySQL cannot reference it in WHERE,
+// so the stock filter uses the subquery expression directly
+$stkexpr = "(select sum(qty) from stock where stock.partid=parts.partid)";
+$ftwhere = array();
 if (($fc !== false) && ($fc != ""))
-	$q_p .= "\n where parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+	$ftwhere[] = "parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+$ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
+	array(
+		"pn" => "partnumber",
+		"descr" => "partdescr",
+		"cat" => "catdescr",
+		"fprint" => "fprintdescr",
+	),
+	array(
+		"stock" => $stkexpr,
+	)));
+if (count($ftwhere) > 0)
+	$q_p .= "\n where ".implode(" and ", $ftwhere);
 	
 // Sort direction keyword and order-by clause from the shared helper.
 // partnumber is the default sort category when $sc is unknown.
@@ -180,10 +203,13 @@ if ($s_p)
 }
 
 // Get total number of parts for page calculations
-$q = "select count(*) as nc from parts";
+$q = "select count(*) as nc from parts "
+	. "\n left join footprint on footprint.fprintid=parts.footprint "
+	. "\n left join pgroups on pgroups.partcatid=parts.partcatid "
+	;
 	
-if (($fc !== false) && ($fc != ""))
-	$q .= "\n where parts.partcatid='".$dbh->real_escape_string($fc)."' ";
+if (count($ftwhere) > 0)
+	$q .= "\n where ".implode(" and ", $ftwhere);
 
 $s = $dbh->query($q);
 if ($s)
@@ -230,7 +256,8 @@ $tabparams["tabs"] = $_cfg_tabs;
 
 $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
 if (($fc !== false) && ($fc != ""))
-	$url .= "&fc=".$fc;
+	$url .= "&fc=".urlencode($fc);
+$url .= $ftq;
 		
 ?>
 <!DOCTYPE html>
@@ -283,7 +310,8 @@ if (($fc !== false) && ($fc != ""))
 <?php
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 if (($fc !== false) && ($fc != ""))
-	$urlq .= "&fc=".$fc;
+	$urlq .= "&fc=".urlencode($fc);
+$urlq .= $ftq;
 	
 for ($i = 0; $i < $np; $i++)
 {
@@ -309,20 +337,27 @@ for ($i = 0; $i < $np; $i++)
     </form>
     <div class="container container-gridhead-parts">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Category<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Category<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Footprint<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Footprint<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Stock<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Stock<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
+<?php
+$myparts->ColumnFilterCell("pn", $ft["pn"], "B0");
+$myparts->ColumnFilterCell("descr", $ft["descr"], "B0");
+$myparts->ColumnFilterCell("cat", $ft["cat"], "B1");
+$myparts->ColumnFilterCell("fprint", $ft["fprint"], "B2");
+$myparts->ColumnFilterCell("stock", $ft["stock"], "B2", true);
+?>
     </div>
 <?php
 if ($myparts->SessionMePrivilegeBit(UPRIV_PARTS) || $myparts->SessionMePrivilegeBit(UPRIV_PARTCATS) || $myparts->SessionMePrivilegeBit(UPRIV_FOOTPRINTS))

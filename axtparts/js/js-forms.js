@@ -121,3 +121,34 @@ function delClear()
 {
   delbit = 0;
 }
+
+// ---- Per-column grid filters ----
+// The filter inputs (input.input-gridfilter) live in the grid
+// header, outside any form. Navigating on Enter or on change
+// (blur with a modified value), rewriting the ft_* query params
+// and dropping the page number — like docs/INVENTORY.html.
+function gridFilterNav(input)
+{
+  var url = new URL(window.location.href);
+  if (input.value === "")
+    url.searchParams.delete(input.name);
+  else
+    url.searchParams.set(input.name, input.value);
+  url.searchParams.delete("pg");
+  window.location.href = url.href;
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  var inputs = document.querySelectorAll("input.input-gridfilter, select.input-gridfilter");
+  for (var i = 0; i < inputs.length; i++)
+  {
+    (function(input) {
+      // Enter applies the filter; blurring does not, so the user
+      // can tab between filters and apply them together.
+      input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") { e.preventDefault(); gridFilterNav(input); }
+      });
+      input.addEventListener("search", function() { gridFilterNav(input); });
+    })(inputs[i]);
+  }
+});

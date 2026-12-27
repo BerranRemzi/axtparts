@@ -72,7 +72,12 @@ if ($sd !== 0 && $sd !== 1)
 $fc = false;
 if (isset($_GET['fc']))
 	$fc = trim($_GET["fc"]);
-	
+
+// Per-column filters (ft_* GET parameters)
+$ftnames = array("descr", "file", "cat", "using");
+$ft = $myparts->ColumnFiltersRead($ftnames);
+$ftq = $myparts->ColumnFiltersQuery($ft);
+
 if (isset($_POST["btn_filter"]))
 {
 	if (isset($_POST["sel-partcat"]))
@@ -80,7 +85,7 @@ if (isset($_POST["btn_filter"]))
 		$fc = trim($_POST["sel-partcat"]);
 		$myparts->SessionVarSave($var_fc, $fc);
 	}
-	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".$fc."&pg=".$pg;
+	$urlq = "?sc=".$sc."&sd=".$sd."&fc=".urlencode($fc)."&pg=".$pg.$ftq;
 	print "<script type=\"text/javascript\">top.location.href='".$formfile.$urlq."'</script>\n";
 }
 
@@ -108,9 +113,24 @@ $q_p = "select datasheets.*, pgroups.*, "
 	."\n left join pgroups on pgroups.partcatid=datasheets.partcatid "
 	;
 
-// filter by category if selected
+// filter by category and column filters if selected
+// numusing is a subquery alias; MySQL cannot reference it in
+// WHERE, so the filter uses the subquery expression directly
+$usgexpr = "(select count(*) from components where components.datasheet=datasheets.dataid)";
+$ftwhere = array();
 if (($fc !== false) && ($fc != ""))
-	$q_p .= "\n where datasheets.partcatid='".$dbh->real_escape_string($fc)."' ";
+	$ftwhere[] = "datasheets.partcatid='".$dbh->real_escape_string($fc)."' ";
+$ftwhere = array_merge($ftwhere, $myparts->ColumnFiltersWhere($dbh, $ft,
+	array(
+		"descr" => "datadescr",
+		"file" => "datasheetpath",
+		"cat" => "catdescr",
+	),
+	array(
+		"using" => $usgexpr,
+	)));
+if (count($ftwhere) > 0)
+	$q_p .= "\n where ".implode(" and ", $ftwhere);
 	
 // Sort direction keyword and order-by clause from the shared helper
 $sortcols = array(
@@ -145,10 +165,12 @@ if ($s_p)
 }
 
 // Get total number of datasheets for page calculations
-$q = "select count(*) as nc from datasheets";
+$q = "select count(*) as nc from datasheets"
+	. "\n left join pgroups on pgroups.partcatid=datasheets.partcatid "
+	;
 	
-if (($fc !== false) && ($fc != ""))
-	$q .= "\n where datasheets.partcatid='".$dbh->real_escape_string($fc)."' ";
+if (count($ftwhere) > 0)
+	$q .= "\n where ".implode(" and ", $ftwhere);
 
 $s = $dbh->query($q);
 if ($s)
@@ -159,7 +181,6 @@ if ($s)
 }
 else
 	$nc = $i;
-
 $np = intval($nc/$rpp);
 if (($nc % $rpp) > 0)
 	$np++;
@@ -193,7 +214,8 @@ $tabparams["tabs"] = $_cfg_tabs;
 
 $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
 if (($fc !== false) && ($fc != ""))
-	$url .= "&fc=".$fc;
+	$url .= "&fc=".urlencode($fc);
+$url .= $ftq;
 
 ?>
 <!DOCTYPE html>
@@ -246,7 +268,8 @@ if (($fc !== false) && ($fc != ""))
 <?php
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 if (($fc !== false) && ($fc != ""))
-	$urlq .= "&fc=".$fc;
+	$urlq .= "&fc=".urlencode($fc);
+$urlq .= $ftq;
 	
 $myparts->PaginationLinks($urlq, $pg, $np);
 ?>
@@ -266,17 +289,23 @@ $myparts->PaginationLinks($urlq, $pg, $np);
     </form>
     <div class="container container-gridhead-datasheets">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>" title="Sort by datasheet description">Datasheet Description<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>" title="Sort by datasheet description">Datasheet Description<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>" title="Sort by datasheet location">Datasheet File<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>" title="Sort by datasheet location">Datasheet File<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>" title="Sort by category">Category<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>" title="Sort by category">Category<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".$fc ?>">Using<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg."&fc=".urlencode($fc).$ftq ?>">Using<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
       </div>
+<?php
+$myparts->ColumnFilterCell("descr", $ft["descr"], "B0");
+$myparts->ColumnFilterCell("file", $ft["file"], "B0");
+$myparts->ColumnFilterCell("cat", $ft["cat"], "B1");
+$myparts->ColumnFilterCell("using", $ft["using"], "B2", true);
+?>
     </div>
 <?php
 if (($myparts->SessionMePrivilegeBit(UPRIV_DATASHEEETS)) || ($myparts->SessionMePrivilegeBit(UPRIV_PARTCATS)))
