@@ -6,11 +6,11 @@
 # treats "/" prefixed paths as an FTP root reset.
 #
 # Required repo secrets (Settings > Secrets and variables > Actions):
-#   BERRANREMZI_FTP_SERVER   FTP hostname
-#   BERRANREMZI_FTP_USERNAME FTP account name
-#   BERRANREMZI_FTP_PASSWORD FTP account password
-#   BERRANREMZI_FTP_SERVER_DIR target path under the FTP root, trailing
-#                              slash (e.g. "<site-folder>/htdocs/axtparts/")
+#   AXTPARTS_FTP_SERVER      FTP hostname
+#   AXTPARTS_FTP_USERNAME    FTP account name
+#   AXTPARTS_FTP_PASSWORD    FTP account password
+#   AXTPARTS_FTP_SERVER_DIR  target path under the FTP root, trailing
+#                            slash (e.g. "<site-folder>/htdocs/axtparts/")
 #
 # config-local.php: the committed file holds demo credentials on purpose
 # (user decision); the FTP user cannot overwrite it, so it is excluded
@@ -35,13 +35,13 @@ jobs:
       - name: Deploy via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.BERRANREMZI_FTP_SERVER }}
-          username: ${{ secrets.BERRANREMZI_FTP_USERNAME }}
-          password: ${{ secrets.BERRANREMZI_FTP_PASSWORD }}
+          server: ${{ secrets.AXTPARTS_FTP_SERVER }}
+          username: ${{ secrets.AXTPARTS_FTP_USERNAME }}
+          password: ${{ secrets.AXTPARTS_FTP_PASSWORD }}
           port: 21
           protocol: ftps
           local-dir: axtparts/
-          server-dir: ${{ secrets.BERRANREMZI_FTP_SERVER_DIR }}
+          server-dir: ${{ secrets.AXTPARTS_FTP_SERVER_DIR }}
           exclude: |
             **/.git*
             **/node_modules/**
