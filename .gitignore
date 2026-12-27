@@ -1,6 +1,9 @@
 # Local configuration files with sensitive credentials
 axtparts/config/config-local.php
 
+# Agent skill credentials (config.example.json is the committed template)
+.github/skills/*/config.json
+
 # IDE and editor files
 .vscode/
 .idea/
@@ -18,3 +21,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Deploy sync state files (GitHub Actions FTP deploy)
+.ftp-deploy-sync-state*.json
+

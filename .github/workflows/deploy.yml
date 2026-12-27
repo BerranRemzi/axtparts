@@ -1,0 +1,50 @@
+# Deploys the axtparts PHP app to the dev site on every commit to main.
+#
+# Target: https://axt-dev.berranremzi.com/axtparts/index.php
+# Host: ftpupload.net (InfinityFree, FTPS explicit on port 21).
+# server-dir is relative to the FTP root (no leading slash) - the action
+# treats "/" prefixed paths as an FTP root reset.
+#
+# Required repo secrets (Settings > Secrets and variables > Actions):
+#   BERRANREMZI_FTP_SERVER   ftpupload.net
+#   BERRANREMZI_FTP_USERNAME epiz_32751203
+#   BERRANREMZI_FTP_PASSWORD (the FTP account password)
+#
+# config-local.php: the committed file holds demo credentials on purpose
+# (user decision); the FTP user cannot overwrite it, so it is excluded
+# from the deploy - the server keeps its own production credentials.
+name: Deploy main to FTP (axt-dev.berranremzi.com)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ftp-deploy-main
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Deploy via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.BERRANREMZI_FTP_SERVER }}
+          username: ${{ secrets.BERRANREMZI_FTP_USERNAME }}
+          password: ${{ secrets.BERRANREMZI_FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          local-dir: axtparts/
+          server-dir: axtparts.berranremzi.com/htdocs/axtparts/
+          exclude: |
+            **/.git*
+            **/node_modules/**
+            config/config-local.php
+            **/__pycache__/**
