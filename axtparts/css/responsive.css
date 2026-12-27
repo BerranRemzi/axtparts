@@ -47,12 +47,11 @@
     margin: 0;
   }
 
-  /* Filter lines become a simple stacked form */
+  /* Let theme-modern.css control the search form's responsive columns. */
   form.form-container.form-filterline-parts,
   form.form-container.form-filterline-components,
   form.form-container.form-filterline-datasheets,
   form.form-container.form-filterline-stock {
-    grid-template-columns: 1fr;
     max-width: none;
   }
 
