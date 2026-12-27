@@ -6,9 +6,11 @@
 # treats "/" prefixed paths as an FTP root reset.
 #
 # Required repo secrets (Settings > Secrets and variables > Actions):
+#   AXTPARTS_FTP_PASSWORD    FTP account password (secret only)
+# Server, username and server-dir come from a secret or a repository
+# variable of the same name - secret wins if both are set:
 #   AXTPARTS_FTP_SERVER      FTP hostname
 #   AXTPARTS_FTP_USERNAME    FTP account name
-#   AXTPARTS_FTP_PASSWORD    FTP account password
 #   AXTPARTS_FTP_SERVER_DIR  target path under the FTP root, trailing
 #                            slash (e.g. "<site-folder>/htdocs/axtparts/")
 #
@@ -32,34 +34,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Fail fast if secrets are missing
+      - name: Fail fast if server and username are missing
         env:
-          FTP_SERVER: ${{ secrets.AXTPARTS_FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.AXTPARTS_FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.AXTPARTS_FTP_PASSWORD }}
-          FTP_SERVER_DIR: ${{ secrets.AXTPARTS_FTP_SERVER_DIR }}
+          NL: ${{ '\n' }}
+          FTP_SERVER: ${{ secrets.AXTPARTS_FTP_SERVER || vars.AXTPARTS_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.AXTPARTS_FTP_USERNAME || vars.AXTPARTS_FTP_USERNAME }}
+          FTP_SERVER_DIR: ${{ secrets.AXTPARTS_FTP_SERVER_DIR || vars.AXTPARTS_FTP_SERVER_DIR }}
         run: |
           missing=""
-          [ -z "$FTP_SERVER" ] && missing="$missing AXTPARTS_FTP_SERVER"
-          [ -z "$FTP_USERNAME" ] && missing="$missing AXTPARTS_FTP_USERNAME"
-          [ -z "$FTP_PASSWORD" ] && missing="$missing AXTPARTS_FTP_PASSWORD"
-          [ -z "$FTP_SERVER_DIR" ] && missing="$missing AXTPARTS_FTP_SERVER_DIR"
+          [ -z "$FTP_SERVER" ] && missing="$missing$NL  AXTPARTS_FTP_SERVER"
+          [ -z "$FTP_USERNAME" ] && missing="$missing$NL  AXTPARTS_FTP_USERNAME"
+          [ -z "$FTP_SERVER_DIR" ] && missing="$missing$NL  AXTPARTS_FTP_SERVER_DIR"
           if [ -n "$missing" ]; then
-            echo "::error::Missing repo secrets:$missing"
-            echo "Add them under: Settings > Secrets and variables > Actions > Repository secrets"
+            echo "::error::Missing repo variables/secrets:$missing"
+            echo "Set them under: Settings > Secrets and variables > Actions > Repository secrets or Repository variables"
             exit 1
           fi
 
       - name: Deploy via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.AXTPARTS_FTP_SERVER }}
-          username: ${{ secrets.AXTPARTS_FTP_USERNAME }}
+          server: ${{ secrets.AXTPARTS_FTP_SERVER || vars.AXTPARTS_FTP_SERVER }}
+          username: ${{ secrets.AXTPARTS_FTP_USERNAME || vars.AXTPARTS_FTP_USERNAME }}
           password: ${{ secrets.AXTPARTS_FTP_PASSWORD }}
           port: 21
           protocol: ftps
           local-dir: axtparts/
-          server-dir: ${{ secrets.AXTPARTS_FTP_SERVER_DIR }}
+          server-dir: ${{ secrets.AXTPARTS_FTP_SERVER_DIR || vars.AXTPARTS_FTP_SERVER_DIR }}
           exclude: |
             **/.git*
             **/node_modules/**
