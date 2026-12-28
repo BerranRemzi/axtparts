@@ -122,46 +122,22 @@ $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
 <!DOCTYPE html>
 <html lang="en-AU">
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="generator" content="RSD 5.0.3519">
-  <title>AXTParts</title>
-  <link rel="stylesheet" href="css/vanillacss.min.css">
-  <link rel="stylesheet" href="css/wireframe-theme.min.css">
-  <link rel="icon" href="./images/icon-axtparts.png" type="image/png">
-  <script>document.createElement( "picture" );</script>
-  <script class="picturefill" async="async" src="js/picturefill.min.js"></script>
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/theme-modern.css">
-  <link rel="stylesheet" href="css/responsive.css">
-</head>
+<?php require_once(__DIR__ . "/includes/document-head.php"); ?>
 
 <body>
   <div class="container container-body">
-    <div class="container container-header">
-      <div class="container container-head-left">
-        <span class="text-element text-head-siteheading"><?php print SYSTEMHEADING ?></span>
-        <span class="text-element text-head-pagetitle">Component States</span>
-      </div>
-      <div class="container container-head-right">
-	    <button type="button" class="btn-logout" onclick="javascript:top.location.href='logout.php'">Logout</button>
-        <span class="text-element text-head-user"><?php print $myparts->SessionMeName() ?></span>
-      </div>
-    </div>
+    <?php
+    $page_title = "Component States";
+    require_once(__DIR__ . "/includes/site-header.php");
+    ?>
     <?php $myparts->FormRender_Tabs($tabparams); ?>
     <div class="rule rule-formsection">
       <hr>
     </div>
-    <div class="container container-contextbuttons-parts">
-	  <a class="link-button btn-context" role="button" href="frm-parts.php" title="Parts">Parts</a>
-	  <a class="link-button btn-context" role="button" href="frm-components.php" title="Components">Components</a>
-	  <a class="link-button btn-context-active" role="button" href="frm-compstates.php" title="Component states">States</a>
-	  <a class="link-button btn-context" role="button" href="frm-categories.php" title="Part categories">Categories</a>
-	  <a class="link-button btn-context" role="button" href="frm-datasheets.php" title="Data sheets">Data Sheets</a>
-	  <a class="link-button btn-context" role="button" href="frm-footprints.php" title="Part footprints">Footprints</a>
-	  <a class="link-button btn-context" role="button" href="frm-stock.php" title="Part stock">Stock</a>
-	</div>
+    <?php
+    $parts_context_active = "states";
+    require_once(__DIR__ . "/includes/parts-context-nav.php");
+    ?>
     <div class="rule rule-formsection">
       <hr>
     </div>

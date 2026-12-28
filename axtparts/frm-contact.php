@@ -146,33 +146,14 @@ $url = $formfile."?contid=".$contid;
 <!DOCTYPE html>
 <html lang="en-AU">
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="generator" content="RSD 5.0.3519">
-  <title>AXTParts</title>
-  <link rel="stylesheet" href="css/vanillacss.min.css">
-  <link rel="stylesheet" href="css/wireframe-theme.min.css">
-  <link rel="icon" href="./images/icon-axtparts.png" type="image/png">
-  <script>document.createElement( "picture" );</script>
-  <script class="picturefill" async="async" src="js/picturefill.min.js"></script>
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/theme-modern.css">
-  <link rel="stylesheet" href="css/responsive.css">
-</head>
+<?php require_once(__DIR__ . "/includes/document-head.php"); ?>
 
 <body>
   <div class="container container-body">
-    <div class="container container-header">
-      <div class="container container-head-left">
-        <span class="text-element text-head-siteheading"><?php print SYSTEMHEADING ?></span>
-        <span class="text-element text-head-pagetitle">Contact Details</span>
-      </div>
-      <div class="container container-head-right">
-	    <button type="button" class="btn-logout" onclick="javascript:top.location.href='logout.php'">Logout</button>
-        <span class="text-element text-head-user"><?php print $myparts->SessionMeName() ?></span>
-      </div>
-    </div>
+    <?php
+    $page_title = "Contact Details";
+    require_once(__DIR__ . "/includes/site-header.php");
+    ?>
 	<?php $myparts->FormRender_Tabs($tabparams); ?>
     <div class="rule rule-formsection">
       <hr>
