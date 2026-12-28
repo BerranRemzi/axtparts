@@ -82,6 +82,27 @@ foreach (array(
 $w = $myparts->ColumnFiltersWhere($dbh, array("pn" => "x'--"), array("pn" => "partnumber"));
 check("where escapes quotes", $w[0], "partnumber like '%x\\'--%'");
 
+// ---- Shared sort and pagination helpers ----
+$sortcols = array(0 => "partnumber", 1 => "partdescr");
+check("sort clause ascending", $myparts->SortClause(0, 0, $sortcols), "\n order by partnumber asc ");
+check("sort clause descending", $myparts->SortClause(1, 1, $sortcols), "\n order by partdescr desc ");
+check("sort clause invalid column defaults", $myparts->SortClause(9, 0, $sortcols), "\n order by partnumber asc ");
+
+ob_start();
+$myparts->PaginationLinks("frm-parts.php?q=Battery&ft_pn=AX0001", 1, 3);
+$html = ob_get_clean();
+check(
+	"pagination preserves base query and active page",
+	$html,
+	'<a class="link-text link-pagination-num" href="frm-parts.php?q=Battery&ft_pn=AX0001&pg=0">1</a>'
+	. '<span class="text-element text-pagination-num">2</span>'
+	. '<a class="link-text link-pagination-num" href="frm-parts.php?q=Battery&ft_pn=AX0001&pg=2">3</a>'
+);
+
+ob_start();
+$myparts->PaginationLinks("frm-parts.php", 0, 0);
+check("pagination with no pages is empty", ob_get_clean(), "");
+
 // junk numeric input is ignored
 $w = $myparts->ColumnFiltersWhere($dbh, array("qty" => "drop table"), array(), array("qty" => "qty"));
 check("numeric junk ignored", count($w), 0);
