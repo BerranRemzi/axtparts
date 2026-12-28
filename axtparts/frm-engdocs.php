@@ -12,18 +12,13 @@
 //      0=assembly part description
 //		1=engdoc description
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "frm-engdocs.php";
 $formname = "engdocs";
 $formtitle= "Assembly Documents";
 $rpp = 30;
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -40,7 +35,7 @@ if ($myparts->SessionMePrivilegeBit(TABPRIV_ASSY) !== true)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

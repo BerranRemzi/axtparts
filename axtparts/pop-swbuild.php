@@ -10,17 +10,12 @@
 // none: create new swbuild
 // $swbuildid: ID of sw build to edit
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "pop-swbuild.php";
 $formname = "popswbuild";
 $formtitle= "Add/Edit Software Build";
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -29,7 +24,7 @@ if ($myparts->SessionCheck() === false)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_errno)
 {
 	$myparts->AlertMeTo("Could not connect to database: ".$dbh->connect_erno);

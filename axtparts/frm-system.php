@@ -10,17 +10,12 @@
 // Parameters passed: 
 // none
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "frm-system.php";
 $formname = "system";
 $formtitle= "System Settings";
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -100,7 +95,7 @@ if (is_writeable(SWIMAGE_DIR) === true)
 else
 	$dset["swimage"]["write"] = false;
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if (!$dbh->connect_error)
 	$dset["db"]["access"] = true;
 else

@@ -10,17 +10,12 @@
 // $partid: The part associated with this stock line
 // $stockid: The stockid entry to edit. Create a new stock line if this is not present.
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "pop-stock.php";
 $formname = "popstock";
 $formtitle= "Add/Edit Stock Item";
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -48,7 +43,7 @@ if ($partid === false)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

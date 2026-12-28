@@ -11,10 +11,11 @@ header("Cache-control: private");
 
 include("config/config-axtparts.php");
 require_once("classes/cl-axtparts.php");
+require_once(__DIR__ . "/includes/database.php");
 $formfile = "logout.php";
 
 $myparts = new axtparts();
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if (!$dbh->connect_error)
 {
 	$myparts->UserLogout($dbh);

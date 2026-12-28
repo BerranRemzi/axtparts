@@ -22,6 +22,7 @@
 
 include("config/config-axtparts.php");
 require_once("classes/cl-axtparts.php");
+require_once(__DIR__ . "/includes/database.php");
 require_once("classes/cl-api.php");
 
 // Always respond as JSON.
@@ -51,7 +52,7 @@ elseif (isset($_GET["token"]))
 
 // --- Connect to the database ---------------------------------------
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
     echo json_encode(array("status" => false, "data" => null, "error" => "Database connection failed."));

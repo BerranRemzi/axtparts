@@ -11,17 +11,12 @@
 // $variantid: ID of variant
 // $bomid: ID of bomline to edit, none to add a new bomline to an assy/variant
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "pop-bomline.php";
 $formname = "popbomline";
 $formtitle= "Add/Edit BOM Item";
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -49,7 +44,7 @@ if (($assyid === false) || ($variantid === false))
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

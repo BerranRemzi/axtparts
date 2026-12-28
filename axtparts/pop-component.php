@@ -10,17 +10,12 @@
 // none: create new component
 // $componentid: ID of component to edit
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "pop-component.php";
 $formname = "popcomponent";
 $formtitle= "Add/Edit Component";
 
-$myparts = new axtparts();
 $applyfilter = true;	// Applies the category filter (fc) if present to the part dropdown
 $var_fc = "filter_fc";
 if ($applyfilter)
@@ -35,7 +30,7 @@ if ($myparts->SessionCheck() === false)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

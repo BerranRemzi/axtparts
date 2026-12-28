@@ -15,18 +15,13 @@
 //      3=location
 //		4=loc ref
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "frm-stock.php";
 $formname = "stock";
 $formtitle= "Stock Sheet";
 $rpp = 30;
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -43,7 +38,7 @@ if ($myparts->SessionMePrivilegeBit(TABPRIV_PARTS) !== true)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

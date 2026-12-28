@@ -10,17 +10,12 @@
 // none: create new role
 // $rid: roleid to add/edit
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "pop-roles.php";
 $formname = "poproles";
 $formtitle= "Add/Edit Roles";
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -36,7 +31,7 @@ if (!$myparts->SessionMePrivilegeBit(UPRIV_USERADMIN))
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

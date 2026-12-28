@@ -9,18 +9,13 @@
 // Parameters passed: 
 // $pg: page number (0-n-1)
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "frm-roles.php";
 $formname = "roles";
 $formtitle= "User Roles";
 $rpp = 40;
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -37,7 +32,7 @@ if ($myparts->SessionMePrivilegeBit(TABPRIV_ADMIN) !== true)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");

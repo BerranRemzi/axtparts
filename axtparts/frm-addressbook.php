@@ -6,17 +6,12 @@
 // ********************************************
 // $Id: frm-addressbook.php 201 2016-07-17 05:49:39Z gswan $
 
-session_start();
-header("Cache-control: private");
-header('Content-Type: text/html; charset=UTF-8');
+require_once(__DIR__ . "/includes/page-bootstrap.php");
 
-include("config/config-axtparts.php");
-require_once("classes/cl-axtparts.php");
 $formfile = "frm-addressbook.php";
 $formname = "addressbook";
 $formtitle= "Address Book";
 
-$myparts = new axtparts();
 
 if ($myparts->SessionCheck() === false)
 {
@@ -33,7 +28,7 @@ if ($myparts->SessionMePrivilegeBit(TABPRIV_ADDRESS) !== true)
 	die();
 }
 
-$dbh = new mysqli(PARTSHOST, PARTSUSER, PARTSPASSWD, PARTSDBASE);
+$dbh = axtparts_connect_database();
 if ($dbh->connect_error)
 {
 	$myparts->AlertMeTo("Could not connect to database");
