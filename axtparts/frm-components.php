@@ -259,13 +259,7 @@ $url .= $ftq;
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 $urlq .= $ftq;
 	
-for ($i = 0; $i < $np; $i++)
-{
-	if ($pg == $i)
-		print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
-	else
-		print "<a class=\"link-text link-pagination-num\" href=\"".$urlq."&pg=".$i."\">".($i+1)."</a>";
-}
+$myparts->PaginationLinks($urlq, $pg, $np);
 ?>
     </div>
     <div class="rule rule-formsection">
@@ -279,22 +273,22 @@ for ($i = 0; $i < $np; $i++)
     </form>
     <div class="container container-gridhead-components">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Part Number<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 0, $sc, $sd, $pg, $ftq) ?>">Part Number<?php print $myparts->SortIndicator(0, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Description<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 2, $sc, $sd, $pg, $ftq) ?>">Description<?php print $myparts->SortIndicator(2, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Category<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 1, $sc, $sd, $pg, $ftq) ?>">Category<?php print $myparts->SortIndicator(1, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=4&sd=".($sc=="4"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Mfg Part<?php if($sc=="4") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 4, $sc, $sd, $pg, $ftq) ?>">Mfg Part<?php print $myparts->SortIndicator(4, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=6&sd=".($sc=="6"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">DSht<?php if($sc=="6") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 6, $sc, $sd, $pg, $ftq) ?>">DSht<?php print $myparts->SortIndicator(6, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=5&sd=".($sc=="5"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Status<?php if($sc=="5") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 5, $sc, $sd, $pg, $ftq) ?>">Status<?php print $myparts->SortIndicator(5, $sc, $sd); ?></a>
       </div>
 <?php
 $myparts->ColumnFilterCell("pn", $ft["pn"], "B0");

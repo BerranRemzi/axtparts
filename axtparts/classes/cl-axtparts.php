@@ -71,6 +71,9 @@ interface iaxtparts
 	public function getVariantDetails($dbh, $vid);
 	
 	public function FormRender_Tabs($params);
+	public function SortUrl($formfile, $column, $sc, $sd, $pg, $statequery = "");
+	public function SortIndicator($column, $sc, $sd);
+	public function PaginationLinks($baseurl, $pg, $np);
 	
 	public function ColumnFiltersRead($names);
 	public function ColumnFiltersQuery($filters);
@@ -1412,6 +1415,35 @@ class axtparts implements iaxtparts
 	}
 
 	/**
+	* @return string. URL for a column sort link.
+	* @param string $formfile. List page path.
+	* @param int $column. Column sort index to activate.
+	* @param int $sc. Currently active sort index.
+	* @param int $sd. Current sort direction, 0=ascending 1=descending.
+	* @param int $pg. Current page.
+	* @param string $statequery. Encoded filter/search query fragment.
+	* @desc Starts a new column in ascending order, or toggles the active column.
+	 */
+	public function
+	SortUrl($formfile, $column, $sc, $sd, $pg, $statequery = "")
+	{
+		$nextsd = ($sc == $column) ? ($sd == 0 ? 1 : 0) : 0;
+		return $formfile
+			."?sc=".urlencode((string)$column)
+			."&sd=".$nextsd
+			."&pg=".urlencode((string)$pg)
+			.$statequery;
+	}
+
+	public function
+	SortIndicator($column, $sc, $sd)
+	{
+		if ($sc != $column)
+			return "";
+		return ($sd == 0) ? " \u{25B2}" : " \u{25BC}";
+	}
+
+	/**
 	* @return string. HTML for the shared pagination footer.
 	* @param string $baseurl. Form URL with fixed query params, without pg.
 	* @param int $pg. Current page (0-based).
@@ -1421,12 +1453,13 @@ class axtparts implements iaxtparts
 	public function
 	PaginationLinks($baseurl, $pg, $np)
 	{
+		$separator = (strpos($baseurl, "?") === false) ? "?" : "&";
 		for ($i = 0; $i < $np; $i++)
 		{
 			if ($pg == $i)
 				print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
 			else
-				print "<a class=\"link-text link-pagination-num\" href=\"".$baseurl."&pg=".$i."\">".($i+1)."</a>";
+				print "<a class=\"link-text link-pagination-num\" href=\"".$baseurl.$separator."pg=".$i."\">".($i+1)."</a>";
 		}
 	}
 

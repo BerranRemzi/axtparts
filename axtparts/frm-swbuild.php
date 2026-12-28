@@ -161,13 +161,7 @@ $url = $formfile."?sc=".$sc."&pg=".$pg;
     <div class="container container-pagination"><span class="text-element text-pagination-label">Page:</span>
 <?php
 $urlq = $formfile."?sc=".$sc;
-for ($i = 0; $i < $np; $i++)
-{
-	if ($pg == $i)
-		print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
-	else
-		print "<a class=\"link-text link-pagination-num\" href=\"".$urlq."&pg=".$i."\">".($i+1)."</a>";
-}
+$myparts->PaginationLinks($urlq, $pg, $np);
 ?>
     </div>
     <div class="rule rule-formsection">

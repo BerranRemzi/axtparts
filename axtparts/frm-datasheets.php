@@ -244,16 +244,16 @@ $myparts->PaginationLinks($urlq, $pg, $np);
     </form>
     <div class="container container-gridhead-datasheets">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>" title="Sort by datasheet description">Datasheet Description<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 0, $sc, $sd, $pg, $ftq) ?>" title="Sort by datasheet description">Datasheet Description<?php print $myparts->SortIndicator(0, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>" title="Sort by datasheet location">Datasheet File<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 1, $sc, $sd, $pg, $ftq) ?>" title="Sort by datasheet location">Datasheet File<?php print $myparts->SortIndicator(1, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B1">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=2&sd=".($sc=="2"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>" title="Sort by category">Category<?php if($sc=="2") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 2, $sc, $sd, $pg, $ftq) ?>" title="Sort by category">Category<?php print $myparts->SortIndicator(2, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B2">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=3&sd=".($sc=="3"?($sd==0?1:0):0)."&pg=".$pg.$ftq ?>">Using<?php if($sc=="3") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 3, $sc, $sd, $pg, $ftq) ?>">Using<?php print $myparts->SortIndicator(3, $sc, $sd); ?></a>
       </div>
 <?php
 $myparts->ColumnFilterCell("descr", $ft["descr"], "B0");

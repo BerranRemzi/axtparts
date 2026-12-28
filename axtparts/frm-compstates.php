@@ -153,10 +153,10 @@ $myparts->PaginationLinks($urlq, $pg, $np);
     </div>
     <div class="container container-gridhead-compstate">
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=0&sd=".($sc=="0"?($sd==0?1:0):0)."&pg=".$pg ?>">Component State<?php if($sc=="0") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 0, $sc, $sd, $pg) ?>">Component State<?php print $myparts->SortIndicator(0, $sc, $sd); ?></a>
       </div>
       <div class="container container-gridhead-el-B0">
-        <a class="link-text link-gridhead-column" href="<?php print $formfile."?sc=1&sd=".($sc=="1"?($sd==0?1:0):0)."&pg=".$pg ?>">Comps Using<?php if($sc=="1") print $sd==0?" \u{25B2}":" \u{25BC}"; ?></a>
+        <a class="link-text link-gridhead-column" href="<?php print $myparts->SortUrl($formfile, 1, $sc, $sd, $pg) ?>">Comps Using<?php print $myparts->SortIndicator(1, $sc, $sd); ?></a>
       </div>
     </div>
 <?php

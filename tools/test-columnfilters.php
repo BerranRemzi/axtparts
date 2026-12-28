@@ -87,6 +87,25 @@ $sortcols = array(0 => "partnumber", 1 => "partdescr");
 check("sort clause ascending", $myparts->SortClause(0, 0, $sortcols), "\n order by partnumber asc ");
 check("sort clause descending", $myparts->SortClause(1, 1, $sortcols), "\n order by partdescr desc ");
 check("sort clause invalid column defaults", $myparts->SortClause(9, 0, $sortcols), "\n order by partnumber asc ");
+check(
+	"sort url toggles active column and preserves state",
+	$myparts->SortUrl("frm-parts.php", 0, 0, 0, 2, "&q=Battery&ft_pn=AX0001"),
+	"frm-parts.php?sc=0&sd=1&pg=2&q=Battery&ft_pn=AX0001"
+);
+check(
+	"sort url starts another column ascending",
+	$myparts->SortUrl("frm-parts.php", 1, 0, 1, 0),
+	"frm-parts.php?sc=1&sd=0&pg=0"
+);
+check(
+	"sort url does not toggle invalid fractional column",
+	$myparts->SortUrl("frm-parts.php", 0, "0.5", 1, 0),
+	"frm-parts.php?sc=0&sd=0&pg=0"
+);
+check("sort indicator is blank on inactive column", $myparts->SortIndicator(1, 0, 0), "");
+check("sort indicator points up for ascending", $myparts->SortIndicator(0, 0, 0), " \xE2\x96\xB2");
+check("sort indicator points down for descending", $myparts->SortIndicator(0, 0, 1), " \xE2\x96\xBC");
+check("sort indicator remains blank for fractional column", $myparts->SortIndicator(0, "0.5", 0), "");
 
 ob_start();
 $myparts->PaginationLinks("frm-parts.php?q=Battery&ft_pn=AX0001", 1, 3);
@@ -97,6 +116,16 @@ check(
 	'<a class="link-text link-pagination-num" href="frm-parts.php?q=Battery&ft_pn=AX0001&pg=0">1</a>'
 	. '<span class="text-element text-pagination-num">2</span>'
 	. '<a class="link-text link-pagination-num" href="frm-parts.php?q=Battery&ft_pn=AX0001&pg=2">3</a>'
+);
+
+ob_start();
+$myparts->PaginationLinks("frm-roles.php", 0, 2);
+$html = ob_get_clean();
+check(
+	"pagination adds question mark when base has no query",
+	$html,
+	'<span class="text-element text-pagination-num">1</span>'
+	. '<a class="link-text link-pagination-num" href="frm-roles.php?pg=1">2</a>'
 );
 
 ob_start();
