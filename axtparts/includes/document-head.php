@@ -7,5 +7,5 @@
   <link rel="icon" href="./images/icon-axtparts.png" type="image/png">
   <script>document.createElement( "picture" );</script>
   <script class="picturefill" async="async" src="js/picturefill.min.js"></script>
-  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/main.css?v=<?php print filemtime(__DIR__ . '/../css/main.css') ?>">
 </head>
