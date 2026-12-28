@@ -175,17 +175,7 @@ $url = $formfile.$urlargs;
 	    <label class="label label-formitem" form="form-compstatus" for="statedesc">Component Status</label>
 		<input value="<?php print htmlentities($statedescr) ?>" name="statedesc" type="text" class="input-formelement" form="form-compstatus" maxlength="50" title="Component status">
 	  </div>
-      <div class="container container-pop-btn">
-	    <button type="submit" class="btn-pop-update" form="form-compstatus" formaction="<?php print $url ?>" value="Save" name="btn_save" id="btn_save" onclick="delClear()">Save</button>
-<?php
-if ($compstateid !== false)
-{
-?>
-		<button type="submit" class="btn-pop-delete" form="form-compstatus" formaction="<?php print $url ?>" value="Delete" name="btn_delete" id="btn_delete" onclick="delSet()">Delete</button>
-<?php
-}
-?>
-	  </div>
+<?php print axtparts_popup_save_delete_actions("form-compstatus", $url, $compstateid !== false); ?>
     </form>
     <div class="rule rule-popsection">
       <hr>

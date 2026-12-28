@@ -213,17 +213,7 @@ $url = $formfile.$urlargs;
 	    <label class="label label-formitem" form="form-variant" for="variantstate">Variant Status</label>
 		<input value="<?php print htmlentities($variantstate) ?>" name="variantstate" type="text" class="input-formelement" form="form-variant" maxlength="25" title="Variant status">
 	  </div>
-      <div class="container container-pop-btn">
-	    <button type="submit" class="btn-pop-update" form="form-variant" formaction="<?php print $url ?>" value="Save" name="btn_save" onclick="delClear()">Save</button>
-<?php
-if ($variantid !== false)
-{
-?>
-		<button type="submit" class="btn-pop-delete" form="form-variant" formaction="<?php print $url ?>" value="Delete" name="btn_delete" onclick="delSet()">Delete</button>
-<?php
-}
-?>
-	  </div>
+<?php print axtparts_popup_save_delete_actions("form-variant", $url, $variantid !== false); ?>
     </form>
     <div class="rule rule-popsection">
       <hr>

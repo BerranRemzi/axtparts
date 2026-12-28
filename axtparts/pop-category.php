@@ -198,17 +198,7 @@ $url = $formfile.$urlargs;
 	    <label class="label label-formitem" form="form-category" for="datadir">Datasheet Directory</label>
 		<input value="<?php print htmlentities($datadir) ?>" name="datadir" type="text" class="input-formelement" form="form-category" maxlength="100" title="Datasheet directory">
 	  </div>
-      <div class="container container-pop-btn">
-	    <button type="submit" class="btn-pop-update" form="form-category" formaction="<?php print $url ?>" value="Update" name="btn_save" id="btn_save" onclick="delClear()">Save</button>
-<?php 
-if ($catid !== false)
-{
-?>
-	    <button type="submit" class="btn-pop-delete" form="form-category" formaction="<?php print $url ?>" value="Delete" name="btn_delete" id="btn_delete" onclick="delSet()">Delete</button>
-<?php
-}
-?>
-	  </div>
+<?php print axtparts_popup_save_delete_actions("form-category", $url, $catid !== false, "Update"); ?>
     </form>
     <div class="rule rule-popsection">
       <hr>

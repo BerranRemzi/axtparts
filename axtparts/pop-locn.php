@@ -191,17 +191,7 @@ $url = $formfile.$urlargs;
 	    <label class="label label-formitem" form="form-locn" for="locdescr">Location Description</label>
 		<input value="<?php print htmlentities($locdescr) ?>" name="locdescr" type="text" class="input-formelement" form="form-locn" maxlength="250" title="Location description">
 	  </div>
-      <div class="container container-pop-btn">
-	    <button type="submit" class="btn-pop-update" form="form-locn" formaction="<?php print $url ?>" value="Save" name="btn_save" onclick="delClear()">Save</button>
-<?php 
-if ($locid !== false)
-{
-?>
-		<button type="submit" class="btn-pop-delete" form="form-locn" formaction="<?php print $url ?>" value="Delete" name="btn_delete" onclick="delSet()">Delete</button>
-<?php
-}
-?>
-	  </div>
+<?php print axtparts_popup_save_delete_actions("form-locn", $url, $locid !== false); ?>
     </form>
     <div class="rule rule-popsection">
       <hr>

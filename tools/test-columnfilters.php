@@ -7,6 +7,7 @@
 error_reporting(E_ALL & ~E_DEPRECATED);
 
 require_once __DIR__ . "/../axtparts/classes/cl-axtparts.php";
+require_once __DIR__ . "/../axtparts/includes/popup-form-actions.php";
 
 class StubDbh
 {
@@ -131,6 +132,24 @@ check(
 ob_start();
 $myparts->PaginationLinks("frm-parts.php", 0, 0);
 check("pagination with no pages is empty", ob_get_clean(), "");
+
+// ---- Popup action markup ----
+$popupActions = axtparts_popup_save_delete_actions("form-category", "pop-category.php?catid=1&mode=edit", true, "Update");
+check(
+	"popup actions escape URL and keep custom save value",
+	$popupActions,
+	"      <div class=\"container container-pop-btn\">\n" .
+	"        <button type=\"submit\" class=\"btn-pop-update\" form=\"form-category\" formaction=\"pop-category.php?catid=1&amp;mode=edit\" value=\"Update\" name=\"btn_save\" onclick=\"delClear()\">Save</button>\n" .
+	"        <button type=\"submit\" class=\"btn-pop-delete\" form=\"form-category\" formaction=\"pop-category.php?catid=1&amp;mode=edit\" value=\"Delete\" name=\"btn_delete\" onclick=\"delSet()\">Delete</button>\n" .
+	"      </div>"
+);
+check(
+	"popup add actions omit delete button",
+	axtparts_popup_save_delete_actions("form-category", "pop-category.php", false),
+	"      <div class=\"container container-pop-btn\">\n" .
+	"        <button type=\"submit\" class=\"btn-pop-update\" form=\"form-category\" formaction=\"pop-category.php\" value=\"Save\" name=\"btn_save\" onclick=\"delClear()\">Save</button>\n" .
+	"      </div>"
+);
 
 // junk numeric input is ignored
 $w = $myparts->ColumnFiltersWhere($dbh, array("qty" => "drop table"), array(), array("qty" => "qty"));

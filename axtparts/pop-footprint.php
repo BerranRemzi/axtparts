@@ -176,17 +176,7 @@ $url = $formfile.$urlargs;
 	    <label class="label label-formitem" form="form-fprint" for="fprintdescr">Part Footprint</label>
 		<input value="<?php print htmlentities($fprintdescr) ?>" name="fprintdescr" type="text" class="input-formelement" form="form-fprint" maxlength="50" title="Part footprint">
 	  </div>
-      <div class="container container-pop-btn">
-	    <button type="submit" class="btn-pop-update" form="form-fprint" formaction="<?php print $url ?>" value="Save" name="btn_save" onclick="delClear()">Save</button>
-<?php
-if ($fprintid !== false)
-{
-?>
-		<button type="submit" class="btn-pop-delete" form="form-fprint" formaction="<?php print $url ?>" value="Delete" name="btn_delete" onclick="delSet()">Delete</button>
-<?php
-}
-?>
-	  </div>
+<?php print axtparts_popup_save_delete_actions("form-fprint", $url, $fprintid !== false); ?>
     </form>
     <div class="rule rule-popsection">
       <hr>
