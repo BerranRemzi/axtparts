@@ -1,0 +1,68 @@
+# Deploys the axtparts PHP app to a server over FTPS on every commit to main.
+#
+# Target: https://<your-site>/<path>/axtparts/index.php
+# FTPS explicit on port 21.
+# server-dir is relative to the FTP root (no leading slash) - the action
+# treats "/" prefixed paths as an FTP root reset.
+#
+# Required repo secrets (Settings > Secrets and variables > Actions):
+#   AXTPARTS_FTP_PASSWORD    FTP account password (secret only)
+#
+# Server, username and server-dir come from a secret or a repository
+# variable of the same name - secret wins if both are set:
+#   AXTPARTS_FTP_SERVER      FTP hostname
+#   AXTPARTS_FTP_USERNAME    FTP account name
+#   AXTPARTS_FTP_SERVER_DIR  target path under the FTP root, trailing
+#                            slash (e.g. "example.com/htdocs/axtparts/")
+#
+# If nothing is configured, the workflow prints a notice and skips
+# deploying instead of failing every push on an unconfigured repo.
+# config-local.php is excluded from the deploy: the tracked file holds
+# placeholder credentials, so each site keeps its own production copy
+# on the server (see PR #1).
+name: Deploy main to FTP
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ftp-deploy-main
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Skip with a notice if deployment is not configured
+        env:
+          NL: ${{ '\n' }}
+          FTP_SERVER: ${{ secrets.AXTPARTS_FTP_SERVER || vars.AXTPARTS_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.AXTPARTS_FTP_USERNAME || vars.AXTPARTS_FTP_USERNAME }}
+          FTP_SERVER_DIR: ${{ secrets.AXTPARTS_FTP_SERVER_DIR || vars.AXTPARTS_FTP_SERVER_DIR }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_SERVER_DIR" ]; then
+            echo "::notice::FTP deployment not configured - skipping. Set these repository secrets or variables under Settings > Secrets and variables > Actions to enable it:"
+            echo "  AXTPARTS_FTP_SERVER, AXTPARTS_FTP_PASSWORD (secret only),"
+            echo "  AXTPARTS_FTP_USERNAME, AXTPARTS_FTP_SERVER_DIR"
+            exit 0
+          fi
+
+      - name: Deploy via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.AXTPARTS_FTP_SERVER || vars.AXTPARTS_FTP_SERVER }}
+          username: ${{ secrets.AXTPARTS_FTP_USERNAME || vars.AXTPARTS_FTP_USERNAME }}
+          password: ${{ secrets.AXTPARTS_FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          local-dir: axtparts/
+          server-dir: ${{ secrets.AXTPARTS_FTP_SERVER_DIR || vars.AXTPARTS_FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/node_modules/**
+            config/config-local.php
+            **/__pycache__/**
