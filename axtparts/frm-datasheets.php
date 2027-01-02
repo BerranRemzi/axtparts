@@ -112,28 +112,14 @@ $q_p = "select datasheets.*, pgroups.*, "
 if (($fc !== false) && ($fc != ""))
 	$q_p .= "\n where datasheets.partcatid='".$dbh->real_escape_string($fc)."' ";
 	
-// Sort direction keyword
-$sortdir = ($sd == 1) ? "desc" : "asc";
-
-// Add sorting
-switch ($sc)
-{
-	case "0":
-			$q_p .= "\n order by datadescr ".$sortdir." ";
-			break;
-	case "1":
-			$q_p .= "\n order by datasheetpath ".$sortdir." ";
-			break;
-	case "2":
-			$q_p .= "\n order by catdescr ".$sortdir." ";
-			break;
-	case "3":
-			$q_p .= "\n order by numusing ".$sortdir." ";
-			break;
-	default:
-			$q_p .= "\n order by datadescr ".$sortdir." ";
-			break;
-}
+// Sort direction keyword and order-by clause from the shared helper
+$sortcols = array(
+	"0" => "datadescr",
+	"1" => "datasheetpath",
+	"2" => "catdescr",
+	"3" => "numusing"
+);
+$q_p .= $myparts->SortClause($sc, $sd, $sortcols);
 
 // Add pagination
 $q_p .= "\n limit ".$rpp." offset ".($rpp * $pg);
@@ -260,13 +246,7 @@ $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 if (($fc !== false) && ($fc != ""))
 	$urlq .= "&fc=".$fc;
 	
-for ($i = 0; $i < $np; $i++)
-{
-	if ($pg == $i)
-		print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
-	else
-		print "<a class=\"link-text link-pagination-num\" href=\"".$urlq."&pg=".$i."\">".($i+1)."</a>";
-}
+$myparts->PaginationLinks($urlq, $pg, $np);
 ?>
     </div>
     <div class="rule rule-formsection">

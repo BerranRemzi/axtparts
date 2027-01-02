@@ -118,38 +118,18 @@ $q_p = "select * from components "
 if (($fc !== false) && ($fc != ""))
 	$q_p .= "\n where parts.partcatid='".$dbh->real_escape_string($fc)."' ";
 	
-// Sort direction keyword
-$sortdir = ($sd == 1) ? "desc" : "asc";
-
-// Add sorting
-switch ($sc)
-{
-	case "0":
-			$q_p .= "\n order by partnumber ".$sortdir." ";
-			break;
-	case "1":
-			$q_p .= "\n order by catdescr ".$sortdir." ";
-			break;
-	case "2":
-			$q_p .= "\n order by partdescr ".$sortdir." ";
-			break;
-	case "3":
-			$q_p .= "\n order by mfgname ".$sortdir." ";
-			break;
-	case "4":
-			$q_p .= "\n order by mfgcode ".$sortdir." ";
-			break;
-	case "5":
-			$q_p .= "\n order by statedescr ".$sortdir.",partnumber ".$sortdir." ";
-			break;
-	case "6":
-			$q_p .= "\n order by datasheetpath ".$sortdir." ";
-			break;
-	default:
-			$q_p .= "\n order by partdescr ".$sortdir." ";
-			$sc = 2;
-			break;
-}
+// Sort direction keyword and order-by clause from the shared helper.
+// partdescr is the default sort category when $sc is unknown.
+$sortcols = array(
+	"2" => "partdescr",
+	"0" => "partnumber",
+	"1" => "catdescr",
+	"3" => "mfgname",
+	"4" => "mfgcode",
+	"5" => "statedescr,partnumber",
+	"6" => "datasheetpath"
+);
+$q_p .= $myparts->SortClause($sc, $sd, $sortcols);
 
 // Add pagination
 $q_p .= "\n limit ".$rpp." offset ".($rpp * $pg);
@@ -283,13 +263,7 @@ $urlq = $formfile."?sc=".$sc."&sd=".$sd;
 if (($fc !== false) && ($fc != ""))
 	$urlq .= "&fc=".$fc;
 	
-for ($i = 0; $i < $np; $i++)
-{
-	if ($pg == $i)
-		print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
-	else
-		print "<a class=\"link-text link-pagination-num\" href=\"".$urlq."&pg=".$i."\">".($i+1)."</a>";
-}
+$myparts->PaginationLinks($urlq, $pg, $np);
 ?>
     </div>
     <div class="rule rule-formsection">

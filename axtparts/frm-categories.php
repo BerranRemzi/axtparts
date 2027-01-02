@@ -74,25 +74,13 @@ $q_p = "select pgroups.*, "
 	. "\n from pgroups "
 	;
 
-// Sort direction keyword
-$sortdir = ($sd == 1) ? "desc" : "asc";
-
-// Add sorting
-switch ($sc)
-{
-	case "0":
-			$q_p .= "\n order by catdescr ".$sortdir." ";
-			break;
-	case "1":
-			$q_p .= "\n order by datadir ".$sortdir." ";
-			break;
-	case "2":
-			$q_p .= "\n order by numusing ".$sortdir." ";
-			break;
-	default:
-			$q_p .= "\n order by catdescr ".$sortdir." ";
-			break;
-}
+// Sort direction keyword and order-by clause from the shared helper
+$sortcols = array(
+	"0" => "catdescr",
+	"1" => "datadir",
+	"2" => "numusing"
+);
+$q_p .= $myparts->SortClause($sc, $sd, $sortcols);
 
 // Add pagination
 $q_p .= "\n limit ".$rpp." offset ".($rpp * $pg);
@@ -186,13 +174,7 @@ $url = $formfile."?sc=".$sc."&sd=".$sd."&pg=".$pg;
     <div class="container container-pagination"><span class="text-element text-pagination-label">Page:</span>
 <?php
 $urlq = $formfile."?sc=".$sc."&sd=".$sd;
-for ($i = 0; $i < $np; $i++)
-{
-	if ($pg == $i)
-		print "<span class=\"text-element text-pagination-num\">".($i+1)."</span>";
-	else
-		print "<a class=\"link-text link-pagination-num\" href=\"".$urlq."&pg=".$i."\">".($i+1)."</a>";
-}
+$myparts->PaginationLinks($urlq, $pg, $np);
 ?>
     </div>
     <div class="rule rule-formsection">
